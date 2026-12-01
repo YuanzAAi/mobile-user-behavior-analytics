@@ -3,169 +3,672 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="基于 3,247 万条 APP 使用会话，完成指标体系与异动归因、K-means 用户分层、使用预测、多路召回推荐与 CUPED 实验设计。查看真实执行结果、完整分析报告与源码。">
-  <meta name="theme-color" content="#f7f8f5">
-  <title>移动端用户行为分析 · 指标体系、用户分层与预测推荐</title>
+  <meta name="description" content="移动端用户行为分析：指标归因、用户分层、预测与推荐。基于 3.6 万名用户连续 30 天的 3,247 万条 APP 使用会话，展示指标归因、AIPL 分层、使用预测、多路召回推荐与 CUPED 实验设计。">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>移动端用户行为分析 · 指标归因、用户分层、预测与推荐</title>
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
-  <a class="skip-link" href="#main">跳到正文</a>
-  <header class="site-header wrap">
-    <a class="wordmark" href="#main" aria-label="移动端用户行为分析首页">
-      <svg viewBox="0 0 40 28" width="38" height="28" aria-hidden="true"><path d="M3 25V15M11 25V9M19 25V13M27 25V5M35 25V11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M2 20l9-8 8 4 8-9 9 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".55"/></svg>
-      <span>移动端用户<br><span class="wordmark-small">行为分析</span></span>
-    </a>
-    <nav aria-label="主导航">
-      <a href="#approach">分析框架</a>
-      <a href="#findings">关键结果</a>
-      <a href="#validation">模型与验证</a>
-      <a class="repository-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics">GitHub <span aria-hidden="true">↗</span></a>
+  <a class="skip-link" href="#stage">跳到正文</a>
+
+  <!-- Ambient Soft Aurora Mist Backdrop (BoardUI-inspired airy light wash) -->
+  <div class="ambient-aurora" aria-hidden="true"></div>
+
+  <!-- Top Translucent Floating Glass Header (Zero heavy sidebar, Zero dark blobs) -->
+  <header class="top-header" role="banner">
+    <div class="header-inner">
+      <a class="brand" href="#sec-1" data-jump="0" aria-label="移动端用户行为分析首页">
+        <span class="brand-glyph" aria-hidden="true">
+          <!-- Lucide-style delicate gradient outline glyph -->
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="url(#brandGrad)" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="20" x2="22" y2="4" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1D7DFA"/>
+                <stop offset="55%" stop-color="#6B5CE7"/>
+                <stop offset="100%" stop-color="#0F8A62"/>
+              </linearGradient>
+            </defs>
+            <path d="M3 17l5-5 4 4 8-9"/>
+            <path d="M15 7h5v5"/>
+          </svg>
+        </span>
+        <span class="brand-name">移动端用户行为分析</span>
+      </a>
+
+      <!-- Motion-Primitives Animated Sliding Pill Navigation -->
+      <nav class="nav-pill-group" id="topNavGroup" aria-label="核心章节导航">
+        <span class="nav-slider" id="navSlider" aria-hidden="true"></span>
+        <button type="button" class="nav-pill is-active" data-jump="0">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="7" rx="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.8"/>
+          </svg>
+          <span>概览</span>
+        </button>
+        <button type="button" class="nav-pill" data-jump="1">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"/><path d="m7 9 4 4 4-3 5 6"/>
+          </svg>
+          <span>指标与归因</span>
+        </button>
+        <button type="button" class="nav-pill" data-jump="2">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>
+          </svg>
+          <span>分层与圈选</span>
+        </button>
+        <button type="button" class="nav-pill" data-jump="3">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m12 3-1.8 5.2L5 10l5.2 1.8L12 17l1.8-5.2L19 10l-5.2-1.8L12 3Z"/>
+          </svg>
+          <span>推荐与实验</span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <a class="header-link" href="report.html">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>
+          </svg>
+          <span>完整报告</span>
+        </a>
+        <a class="header-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>
+          </svg>
+          <span>GitHub</span>
+        </a>
+        <button type="button" id="deckToggle" class="btn-header-deck" aria-pressed="false" title="切换逐屏演示模式 (快捷键 P)">
+          <span class="deck-toggle-label">逐屏演示</span>
+          <kbd class="deck-kbd">P</kbd>
+          <span class="arrow-circle arrow-circle-sm" aria-hidden="true">
+            <svg class="icon-arrow" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            <svg class="icon-exit" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Compact 4-Tab Bar (<= 960px, fits 390px cleanly without clipping) -->
+    <nav class="mobile-tabs" aria-label="移动端章节导航">
+      <button type="button" class="mobile-tab is-active" data-jump="0">01 概览</button>
+      <button type="button" class="mobile-tab" data-jump="1">02 指标与归因</button>
+      <button type="button" class="mobile-tab" data-jump="2">03 分层与圈选</button>
+      <button type="button" class="mobile-tab" data-jump="3">04 推荐与实验</button>
     </nav>
   </header>
 
-  <main id="main">
-    <section class="intro wrap" aria-labelledby="project-title">
-      <p class="eyebrow">指标体系 <span aria-hidden="true">·</span> 用户分层 <span aria-hidden="true">·</span> 预测与推荐</p>
-      <h1 id="project-title">移动端用户行为分析</h1>
-      <p class="intro-description">从 3,247 万条使用会话出发，先解释时长为何下降，再预测下一阶段的使用、推荐新 APP。<br class="desktop-break">每个模型都与简单规则对照，关键差异用按用户配对的自助法检验。</p>
-      <div class="intro-actions">
-        <a class="button" href="report.html">阅读完整分析报告 <span aria-hidden="true">↗</span></a>
-        <a class="text-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/tree/main/src/mobile_usage">浏览源码 <span aria-hidden="true">→</span></a>
-      </div>
-      <dl class="headline-metrics">
-        <div><dt>会话日志</dt><dd class="metric-value">3,247 <span>万条 / 3.6 万用户</span></dd><dd class="metric-note">连续 30 天 · 20 类 4,197 个常用 APP</dd></div>
-        <div><dt>时长下降的来源</dt><dd class="metric-value">84<span>%</span></dd><dd class="metric-note">来自活跃日人均时长 · LMDI 三因子分解</dd></div>
-        <div><dt>新 APP 推荐 NDCG@10</dt><dd class="metric-value">0.245</dd><dd class="metric-note">热门推荐 0.194 · 覆盖率 1.5% → 13.4%</dd></div>
-      </dl>
-    </section>
+  <main id="stage" class="stage">
+    <!-- ============================================================
+         SCREEN 01 · CENTERED AIRY HERO + VARIANT PASTEL BENTO KPIs + 7-STEP ICON FLOW
+         ============================================================ -->
+    <section id="sec-1" class="chapter is-active is-revealed" data-slide="0" data-label="概览" aria-labelledby="h-sec-1">
+      <div class="chapter-inner hero-inner">
+        <div class="hero-center">
+          <div class="status-pill reveal-item" style="--d:0">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>3.6 万名用户 · 3,247 万条会话 · 20 类别 · 4,197 个常用 APP</span>
+          </div>
+          <h1 id="h-sec-1" class="reveal-item" style="--d:1" tabindex="-1">移动端用户行为分析</h1>
+          <p class="lead reveal-item" style="--d:2">基于连续 30 天移动端真实使用日志，沿“日志修复—数仓归因—分层圈选—推荐与实验”闭环展开；训练与测试按用户划分，关键模型差异均经配对自助法检验。</p>
 
-    <section id="approach" class="section wrap" aria-labelledby="approach-title">
-      <div class="section-heading"><p class="section-number">01 / 分析框架</p><h2 id="approach-title">从修复日志，到可以执行的运营动作</h2></div>
-      <div class="approach-layout">
-        <div class="approach-copy">
-          <p>原始日志存在三类问题：跨午夜会话被改写成当天开始，同一会话重复上报后时长被成倍求和，个别设备时钟错乱。先按业务规则逐条对账修复，再用 SQL 搭建数仓与指标体系。</p>
-          <p>总时长拆成 <strong>活跃用户数 × 人均活跃天数 × 活跃日人均时长</strong>；异动日用稳健 z 分数识别，周期变化用 LMDI 归因到因子、用户分层、时段与类别。</p>
-          <div class="data-note"><span>两个预测任务</span><p>用户 × 20 类：后 15 天是否使用、有效日均时长<br>新 APP 推荐：前 15 天未用、后 15 天开始使用的 APP</p></div>
-        </div>
-        <div class="feature-inventory" aria-label="分析链路，共 6 个环节">
-          <div class="feature-inventory-heading"><span>分析链路</span><strong>6 <small>个环节</small></strong></div>
-          <dl>
-            <div><dt><span class="feature-dot dot-ink"></span>日志修复</dt><dd>跨午夜改写 · 重复上报求和 · 时钟错乱</dd></div>
-            <div><dt><span class="feature-dot dot-accent"></span>指标与归因</dt><dd>DWD → DWS → ADS · 稳健 z · LMDI</dd></div>
-            <div><dt><span class="feature-dot dot-accent"></span>用户分层</dt><dd>离线用户单列 · K-means · AIPL 流转</dd></div>
-            <div><dt><span class="feature-dot dot-orange"></span>使用预测</dt><dd>90 个特征 · Optuna · hurdle · 集成</dd></div>
-            <div><dt><span class="feature-dot dot-orange"></span>推荐系统</dt><dd>热门 / ItemKNN / PureSVD / EASE 召回 · LightGBM 排序</dd></div>
-            <div><dt><span class="feature-dot dot-soft"></span>实验与运营</dt><dd>圈选提升度 · CUPED · 功效模拟 · 分层策略</dd></div>
-          </dl>
-          <p>特征只取第 1–15 天，标签只取第 16–30 天；训练与测试按用户划分，测试用户不参与调参与特征选择。</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="findings" class="findings" aria-labelledby="findings-title">
-      <div class="wrap section-heading"><p class="section-number">02 / 关键结果</p><h2 id="findings-title">四个问题，各自对应一组证据</h2></div>
-
-      <article class="finding stacked wrap" aria-labelledby="decline-title">
-        <div class="finding-copy">
-          <span class="finding-index">01</span>
-          <h3 id="decline-title">时长下降 10.6%，<br>主要是每天用得更少</h3>
-          <div class="finding-body">
-            <p>第 16–30 天的总有效使用时长比第 1–15 天少 82,076 小时。LMDI 分解显示，活跃用户数基本不变，84.0% 的下降来自活跃日人均时长，16.0% 来自人均活跃天数。</p>
-            <p>下降集中在中度与重度用户（合计 91.1%）；晚间 18–24 点贡献 43.3%，降幅 12.0%，高于整体的 10.6%；f 类贡献 35.3%，时长前五的类别中 t 类降幅最大（15.8%）。5 个异动日的缺口同样以人均时长下降为主。</p>
-            <a class="source-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/period_change_attribution.csv">查看周期变化归因表 <span aria-hidden="true">↗</span></a>
+          <div class="hero-actions reveal-item" style="--d:3">
+            <button type="button" id="heroStartDeck" class="btn-primary">
+              <span class="cta-desktop">开始逐屏演示</span>
+              <span class="cta-mobile">浏览核心证据</span>
+              <span class="arrow-circle" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+              </span>
+            </button>
+            <a class="btn-secondary" href="report.html">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/>
+              </svg>
+              <span>完整分析报告</span>
+            </a>
+            <a class="btn-ghost-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/tree/main/src/mobile_usage" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+              </svg>
+              <span>浏览源码</span>
+              <span class="link-arrow" aria-hidden="true">→</span>
+            </a>
           </div>
         </div>
-        <figure>
-          <img src="figures/period_change_attribution.png" width="4368" height="1169" loading="lazy" alt="LMDI 因子分解与各时段、各类别的总时长变化：活跃日人均时长贡献 68,948 小时的下降，晚间时段降幅最大">
-          <figcaption>LMDI 各因子贡献之和等于总变化；时段与类别按会话开始时刻与 APP 类别拆分。</figcaption>
-        </figure>
-      </article>
 
-      <article class="finding wrap" aria-labelledby="tier-title">
-        <div class="finding-copy">
-          <span class="finding-index">02</span>
-          <h3 id="tier-title">四层用户并不稳定，<br>中度层降级多于升级</h3>
-          <p>K-means 在常用 APP 的时长与上下行流量上分出 4 层，子样本稳定性 ARI 0.962；零流量的 63 名用户单列。前后两期沿用同一套变换与聚类中心，两期都在线的用户中 61.6% 保持原层，17.0% 升级，21.4% 降级。</p>
-          <p>浅度与轻度层升级多于降级，适合新增圈选与新 APP 推荐；中度层降级率 21.9%，高于升级率 14.1%，重度层降级率 35.5%，优先按流失圈选做定向召回。</p>
-          <a class="source-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/tier_strategy.csv">查看分层运营策略表 <span aria-hidden="true">↗</span></a>
-        </div>
-        <figure>
-          <img src="figures/tier_flow_matrix.png" width="1938" height="1338" loading="lazy" alt="前 15 天到后 15 天的用户分层流转矩阵热力图，按行归一化">
-          <figcaption>行表示前 15 天的分层，列表示后 15 天的分层，按行归一化；两期沿用同一套变换与聚类中心。</figcaption>
-        </figure>
-      </article>
+        <!-- 4 Variant Pastel Data-Backed Bento KPI Cards (Interactive jump + spotlight hover) -->
+        <dl class="kpi-grid reveal-item" style="--d:4" aria-label="核心结果与数据小图">
+          <div class="kpi-card kpi-peach" data-spotlight>
+            <div class="kpi-top">
+              <div class="kpi-head-row">
+                <span class="kpi-tag tag-peach">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></svg>
+                  指标归因
+                </span>
+                <button type="button" class="kpi-jump" data-jump="1" aria-label="前往指标与归因">↗</button>
+              </div>
+              <dt class="kpi-label">总时长变化</dt>
+              <dd class="kpi-val is-terra">−10.6%</dd>
+              <dd class="kpi-note">其中 <strong>84.0%</strong> 来自活跃日人均时长</dd>
+            </div>
+            <div id="spark-daily" class="kpi-spark"></div>
+          </div>
 
-      <article class="finding stacked wrap" aria-labelledby="targeting-title">
-        <div class="finding-copy">
-          <span class="finding-index">03</span>
-          <h3 id="targeting-title">预测概率直接用于圈选，<br>Top 10% 人群命中率提升 3 倍以上</h3>
-          <div class="finding-body">
-            <p>分类模型输出的使用概率直接用于圈选：前 15 天未使用某类的 用户×类别 组合按概率从高到低圈选新增人群，已使用的组合按 1 − 概率圈选流失人群。</p>
-            <p>测试用户上，Top 10% 新增人群的命中率 31.8%，是组内基础比例 9.2% 的 3.47 倍；流失人群命中率 56.9%，是 17.0% 的 3.34 倍。圈选 Top 20% 可覆盖 54.0% 与 57.9% 的目标。</p>
-            <a class="source-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/targeting_lift.csv">查看圈选评价表 <span aria-hidden="true">↗</span></a>
+          <div class="kpi-card kpi-sky" data-spotlight>
+            <div class="kpi-top">
+              <div class="kpi-head-row">
+                <span class="kpi-tag tag-sky">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg>
+                  分层圈选
+                </span>
+                <button type="button" class="kpi-jump" data-jump="2" aria-label="前往分层与圈选">↗</button>
+              </div>
+              <dt class="kpi-label">圈选 Top 10% 提升度</dt>
+              <dd class="kpi-val"><span data-metric="lift_new_top10">3.45×</span> <span class="kpi-val-sub">/ <span data-metric="lift_churn_top10">3.33×</span></span></dd>
+              <dd class="kpi-note">新增 <span data-metric="lift_new_hit">31.6%</span> · 流失 <span data-metric="lift_churn_hit">56.7%</span></dd>
+            </div>
+            <div id="spark-lift" class="kpi-spark"></div>
+          </div>
+
+          <div class="kpi-card kpi-mint" data-spotlight>
+            <div class="kpi-top">
+              <div class="kpi-head-row">
+                <span class="kpi-tag tag-mint">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.8 5.2L5 10l5.2 1.8L12 17l1.8-5.2L19 10l-5.2-1.8L12 3Z"/></svg>
+                  多路推荐
+                </span>
+                <button type="button" class="kpi-jump" data-jump="3" aria-label="前往推荐与实验">↗</button>
+              </div>
+              <dt class="kpi-label">新 APP 推荐 NDCG@10</dt>
+              <dd class="kpi-val is-green">0.245</dd>
+              <dd class="kpi-note">热门 0.194 · 覆盖率 <strong>1.5% → 13.4%</strong></dd>
+            </div>
+            <div id="spark-ndcg" class="kpi-spark"></div>
+          </div>
+
+          <div class="kpi-card kpi-lilac" data-spotlight>
+            <div class="kpi-top">
+              <div class="kpi-head-row">
+                <span class="kpi-tag tag-lilac">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/><path d="M8.5 14h7"/></svg>
+                  实验设计
+                </span>
+                <button type="button" class="kpi-jump" data-jump="3" aria-label="前往实验设计">↗</button>
+              </div>
+              <dt class="kpi-label">CUPED 方差缩减</dt>
+              <dd class="kpi-val">68.5%</dd>
+              <dd class="kpi-note">测 2% 提升每组 <strong>36,164 → 11,382</strong> 人</dd>
+            </div>
+            <div id="spark-cuped" class="kpi-spark"></div>
+          </div>
+        </dl>
+
+        <!-- Clean 7-Step Icon Process Rail (Lucide semantic outline icons, zero numeric blobs) -->
+        <div class="flow-strip reveal-item" style="--d:5" aria-label="七环节分析链路">
+          <div class="flow-head">
+            <span class="flow-title">分析链路</span>
+            <span class="flow-meta">第 1–15 天提取特征 · 第 16–30 天评估标签 · 点击直达对应证据</span>
+          </div>
+          <div class="flow-grid">
+            <button type="button" class="flow-node" data-jump="1">
+              <span class="flow-icon tone-peach" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/><path d="M19 3v4M21 5h-4"/></svg>
+              </span>
+              <span class="flow-copy">
+                <span class="flow-name">日志修复</span>
+                <span class="flow-sub">跨午夜 · 重复 · 错乱</span>
+              </span>
+            </button>
+
+            <button type="button" class="flow-node" data-jump="1">
+              <span class="flow-icon tone-peach" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+              </span>
+              <span class="flow-copy">
+                <span class="flow-name">DWD/DWS/ADS</span>
+                <span class="flow-sub">SQL 数仓与指标体系</span>
+              </span>
+            </button>
+
+            <button type="button" class="flow-node" data-jump="1">
+              <span class="flow-icon tone-peach" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9"/><path d="M12 3v9h9"/></svg>
+              </span>
+              <span class="flow-copy">
+                <span class="flow-name">LMDI 归因</span>
+                <span class="flow-sub">日均时长占 84.0%</span>
+              </span>
+            </button>
+
+            <button type="button" class="flow-node" data-jump="2">
+              <span class="flow-icon tone-sky" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 4.5-9 4.5-9-4.5L12 2Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 17.5 9 4.5 9-4.5"/></svg>
+              </span>
+              <span class="flow-copy">
+                <span class="flow-name">K-means 分层</span>
+                <span class="flow-sub">AIPL 四层 · ARI 0.962</span>
+              </span>
+            </button>
+
+            <button type="button" class="flow-node" data-jump="2">
+              <span class="flow-icon tone-sky" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>
+              </span>
+              <span class="flow-copy">
+                <span class="flow-name">预测与圈选</span>
+                <span class="flow-sub">Top 10% <span data-metric="lift_new_top10">3.45×</span> / <span data-metric="lift_churn_top10">3.33×</span></span>
+              </span>
+            </button>
+
+            <button type="button" class="flow-node" data-jump="3">
+              <span class="flow-icon tone-mint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.8 5.2L5 10l5.2 1.8L12 17l1.8-5.2L19 10l-5.2-1.8L12 3Z"/></svg>
+              </span>
+              <span class="flow-copy">
+                <span class="flow-name">多路召回推荐</span>
+                <span class="flow-sub">新 APP NDCG 0.245</span>
+              </span>
+            </button>
+
+            <button type="button" class="flow-node" data-jump="3">
+              <span class="flow-icon tone-lilac" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.5L5.2 18.2A2 2 0 0 0 7 21h10a2 2 0 0 0 1.8-2.8L14 9.5V3"/><path d="M8.5 14h7"/></svg>
+              </span>
+              <span class="flow-copy">
+                <span class="flow-name">CUPED 实验</span>
+                <span class="flow-sub">方差降 68.5% · 检出 94.2%</span>
+              </span>
+            </button>
           </div>
         </div>
-        <figure>
-          <img src="figures/targeting_lift.png" width="3169" height="1169" loading="lazy" alt="新增与流失人群的累积增益曲线，以及 Top 5%、10%、20% 圈选的提升度柱状图">
-          <figcaption>提升度 = 圈选人群的命中率 / 组内基础比例，均在测试用户上计算。</figcaption>
-        </figure>
-      </article>
+      </div>
+    </section>
 
-      <article class="finding stacked wrap" aria-labelledby="rec-title">
-        <div class="finding-copy">
-          <span class="finding-index">04</span>
-          <h3 id="rec-title">多路召回加排序，<br>新 APP 推荐比热门推荐更准、更广</h3>
-          <div class="finding-body">
-            <p>召回层并行使用热门、ItemKNN、PureSVD 与 EASE，排序层用 LightGBM 预测下一窗口是否使用。新 APP 推荐的 NDCG@10 为 0.245，高于 EASE（0.207）与热门推荐（0.194），配对自助法检验显著；覆盖率从 1.5% 提高到 13.4%。</p>
-            <p>预测具体会用哪些 APP 时，按阈值输出的 APP 集合 F1 为 0.741，高于沿用前 15 天用过的 APP（0.733）。</p>
-            <a class="source-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/recommender_metrics.csv">查看推荐评价表 <span aria-hidden="true">↗</span></a>
+    <!-- ============================================================
+         SCREEN 02 · METRICS & ATTRIBUTION (Full-Width Gallery Layout)
+         ============================================================ -->
+    <section id="sec-2" class="chapter chapter-chart" data-slide="1" data-label="指标与归因" aria-labelledby="h-sec-2">
+      <div class="chapter-inner">
+        <div class="chapter-band">
+          <div class="band-head">
+            <div class="eyebrow">
+              <span class="eyebrow-pill pill-peach">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/></svg>
+                指标与归因
+              </span>
+              <div class="inline-links inline-links-inline">
+                <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/period_change_attribution.csv" target="_blank" rel="noopener">period_change_attribution.csv ↗</a>
+                <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/metric_system.csv" target="_blank" rel="noopener">metric_system.csv ↗</a>
+              </div>
+            </div>
+            <h2 id="h-sec-2" tabindex="-1">时长下降 10.6%，主要是每天用得更少</h2>
+            <p class="band-summary">将总有效时长经 LMDI 无残差分解并按人群/时段下钻定位下降来源：中重度用户合计贡献 <strong>91.1%</strong>；晚间（18–24 点）贡献 <strong>43.3%</strong>，降幅 <strong>12.0%</strong> 高于整体。</p>
+          </div>
+          <div class="band-evidence">
+            <div class="hairline-metrics" aria-label="LMDI 三因子贡献">
+              <div class="hm-item">
+                <span class="hm-val">≈ 0%</span>
+                <span class="hm-label">活跃用户数（+20 小时）</span>
+              </div>
+              <div class="hm-item">
+                <span class="hm-val">16.0%</span>
+                <span class="hm-label">人均活跃天数贡献</span>
+              </div>
+              <div class="hm-item is-terra">
+                <span class="hm-val">84.0%</span>
+                <span class="hm-label">活跃日人均时长贡献</span>
+              </div>
+            </div>
           </div>
         </div>
-        <figure>
-          <img src="figures/recommender_metrics.png" width="3528" height="1168" loading="lazy" alt="具体 APP 使用预测与新 APP 推荐两个任务上，各推荐模型的 NDCG@10、Recall@10 与 HitRate@10">
-          <figcaption>任务 A 评估全部 APP，任务 B 只评估前 15 天未使用过的 APP。</figcaption>
-        </figure>
-      </article>
+
+        <div class="figure-panel figure-panel-wide">
+          <div class="figure-bar">
+            <span class="figure-bar-title">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="10" width="3" height="7" rx="0.8"/><rect x="12" y="6" width="3" height="11" rx="0.8"/><rect x="17" y="13" width="3" height="4" rx="0.8"/></svg>
+              LMDI 因子分解 · 时段与类别变化
+            </span>
+            <button type="button" class="btn-zoom" data-zoom-src="figures/period_change_attribution.png" data-zoom-title="总时长变化 LMDI 因子分解与时段/类别拆解" data-zoom-caption="LMDI 各因子贡献之和等于总变化（−82,076 小时）；时段与类别分别按会话开始时刻与 APP 类别拆分。">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              <span>放大查看</span>
+            </button>
+          </div>
+          <div class="figure-frame">
+            <button type="button" class="figure-img-btn" aria-label="放大查看总时长变化归因图" data-zoom-src="figures/period_change_attribution.png" data-zoom-title="总时长变化 LMDI 因子分解与时段/类别拆解" data-zoom-caption="LMDI 各因子贡献之和等于总变化（−82,076 小时）；时段与类别分别按会话开始时刻与 APP 类别拆分。">
+              <img class="img-wide" src="figures/period_change_attribution.png" width="4368" height="1169" loading="eager" alt="LMDI 因子分解与各时段、各类别的总时长变化：活跃日人均时长贡献 84.0% 下降，晚间 18–24 点贡献 43.3%">
+            </button>
+          </div>
+          <p class="figure-caption">LMDI 各因子贡献之和等于总变化（−82,076 小时）；时段与类别分别按会话开始时刻与 APP 类别拆分。</p>
+        </div>
+
+        <details class="probe-drawer">
+          <summary>
+            <span class="probe-title">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              展开补充证据：日志修复审查与 5 个异动日监控
+            </span>
+            <span class="probe-hint">196 条占 89% · 约 4.5 万重复 · 5 异动日</span>
+          </summary>
+          <div class="probe-body probe-split">
+            <div class="probe-text">
+              <ul class="key-points">
+                <li><strong>日志修复：</strong>21 天参照日志中 <strong>196 条</strong>时钟错乱记录不到十万分之一，却占约 <strong>89%</strong> 时长；主日志约 <strong>4.5 万条</strong>重复上报会话的时长被成倍求和；<strong>2,522 条</strong>跨午夜会话被改写为第 1 天开始。</li>
+                <li><strong>异动日归因：</strong>稳健 z 分数识别出 <strong>5 个异动日</strong>（第 7、20、21、26、27 天），各日总时长缺口的 <strong>67%–84%</strong> 同样来自人均时长下降。</li>
+              </ul>
+              <div class="inline-links">
+                <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/data_audit.csv" target="_blank" rel="noopener">data_audit.csv ↗</a>
+                <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/anomaly_attribution.csv" target="_blank" rel="noopener">anomaly_attribution.csv ↗</a>
+              </div>
+            </div>
+            <div class="probe-figure">
+              <div class="figure-frame">
+                <button type="button" class="figure-img-btn" aria-label="放大查看每日核心指标看板与异动日标注" data-zoom-src="figures/daily_dashboard.png" data-zoom-title="连续 30 天指标看板与 5 个异动日监控" data-zoom-caption="标注第 7、20、21、26、27 天共 5 个异常下探日，各日缺口 67%–84% 来自人均时长下降。">
+                  <img src="figures/daily_dashboard.png" width="3567" height="2179" loading="lazy" alt="连续 30 天的 DAU、人均使用时长、类别与时段时长占比日度看板，红点为 5 个异动日">
+                </button>
+              </div>
+              <p class="figure-caption">连续 30 天日度看板：红点为稳健 z 分数识别的 5 个异动日，虚线为两期分界（点击可放大）。</p>
+            </div>
+          </div>
+        </details>
+      </div>
     </section>
 
-    <section id="validation" class="section wrap" aria-labelledby="validation-title">
-      <div class="section-heading"><p class="section-number">03 / 模型与验证</p><h2 id="validation-title">每个模型，都和简单规则对照</h2></div>
-      <div class="validation-layout">
-        <div>
-          <h3>模型与对照</h3>
-          <dl class="model-list">
-            <div><dt>使用预测</dt><dd>逻辑回归 · XGBoost · LightGBM · CatBoost · 软投票 / Stacking</dd></div>
-            <div><dt>时长预测</dt><dd>岭回归 · XGBoost · LightGBM · CatBoost · hurdle 两阶段 · Stacking</dd></div>
-            <div><dt>推荐</dt><dd>热门 · 个人历史 · ItemKNN · PureSVD · EASE · LightGBM 排序</dd></div>
-            <div><dt>对照规则</dt><dd>沿用前 15 天是否使用、沿用前 15 天的日均时长、沿用前 15 天用过的 APP</dd></div>
-          </dl>
-          <p>Optuna 在调参子集上按用户分组的 3 折交叉验证调参；阈值、集成成员与最终模型都按训练集 OOF 选择，测试用户只用于报告。特征集合在 SHAP 排序的前 k 个特征与全部特征之间按交叉验证得分选择。</p>
+    <!-- ============================================================
+         SCREEN 03 · SEGMENTATION & TARGETING (Sliding Segmented Switcher + Wide Chart)
+         ============================================================ -->
+    <section id="sec-3" class="chapter chapter-chart" data-slide="2" data-label="分层与圈选" aria-labelledby="h-sec-3">
+      <div class="chapter-inner">
+        <div class="chapter-band">
+          <div class="band-head">
+            <div class="eyebrow">
+              <span class="eyebrow-pill pill-sky">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg>
+                分层与圈选
+              </span>
+              <div class="inline-links inline-links-inline">
+                <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/targeting_lift.csv" target="_blank" rel="noopener">targeting_lift.csv ↗</a>
+                <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/tier_strategy.csv" target="_blank" rel="noopener">tier_strategy.csv ↗</a>
+              </div>
+            </div>
+            <h2 id="h-sec-3" tabindex="-1">按使用概率圈选，Top 10% 命中率是基础比例的 3 倍以上</h2>
+            <p class="band-summary">K-means 四层 AIPL 子样本稳定度 <strong>ARI 0.962</strong>；两期在线用户 <strong>61.6%</strong> 保持、<strong>17.0%</strong> 升级、<strong>21.4%</strong> 降级，中度层降级 <strong>21.9%</strong> 高于升级 <strong>14.1%</strong>。</p>
+          </div>
+          <div class="band-evidence">
+            <div class="hairline-metrics hairline-metrics-2" aria-label="Top 10% 圈选核心提升度">
+              <div class="hm-item is-accent">
+                <span class="hm-val" data-metric="lift_new_top10">3.45×</span>
+                <span class="hm-label">新增人群 Top 10% · <span data-metric="lift_new_base">9.2%</span> → <strong><span data-metric="lift_new_hit">31.6%</span></strong></span>
+              </div>
+              <div class="hm-item is-terra">
+                <span class="hm-val" data-metric="lift_churn_top10">3.33×</span>
+                <span class="hm-label">流失人群 Top 10% · <span data-metric="lift_churn_base">17.0%</span> → <strong><span data-metric="lift_churn_hit">56.7%</span></strong></span>
+              </div>
+            </div>
+          </div>
         </div>
-        <div>
-          <div class="table-heading"><h3>测试集结果</h3><span>7,205 名测试用户</span></div>
-          <div class="table-scroll"><table><caption class="sr-only">测试集上最终模型与对照方法的指标</caption><thead><tr><th scope="col">任务与指标</th><th scope="col">最终模型</th><th scope="col">对照</th></tr></thead><tbody><tr><th scope="row">是否使用某类<span class="metric-name">准确率 / AUC</span></th><td class="accent">0.884 / 0.943</td><td>0.878 / 0.873</td></tr><tr><th scope="row">有效日均时长<span class="metric-name">NMSE（越小越好）</span></th><td class="accent">0.579</td><td>0.702</td></tr><tr><th scope="row">新 APP 推荐<span class="metric-name">NDCG@10</span></th><td class="accent">0.245</td><td>0.194（热门）</td></tr><tr><th scope="row">APP 使用集合<span class="metric-name">F1</span></th><td class="accent">0.741</td><td>0.733</td></tr></tbody></table></div>
-          <div class="classification-result"><strong>上线实验设计 · CUPED</strong><p>ρ = 0.828，方差缩减 <strong>68.5%</strong>；检测 2% 的相对提升，每组所需用户 36,164 → <strong>11,382</strong>。<br><span>1,000 次随机分组模拟：A/A 假阳性率 6.1% / 5.8%，2% 效应的检出率 48.6% → 94.2%</span></p><a class="source-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/ab_test_design.csv">样本量与功效模拟 <span aria-hidden="true">↗</span></a></div>
+
+        <div class="figure-panel figure-panel-wide">
+          <div class="figure-bar">
+            <div class="seg-control" id="figSegControl" role="group" aria-label="分层与圈选图表切换">
+              <span class="seg-slider" id="figSegSlider" aria-hidden="true"></span>
+              <button type="button" class="seg-btn is-active" aria-pressed="true" data-fig-tab="lift">圈选提升度（主图）</button>
+              <button type="button" class="seg-btn" aria-pressed="false" data-fig-tab="flow">AIPL 流转矩阵（次图）</button>
+            </div>
+            <button type="button" id="sec3-zoom-btn" class="btn-zoom" data-zoom-src="figures/targeting_lift.png" data-zoom-title="圈选增益与提升度（targeting_lift）" data-zoom-caption="新增与流失人群的累积增益曲线及 Top 5%/10%/20% 提升度（提升度 = 圈选命中率 / 组内基础比例，均在测试用户上计算）。">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              <span>放大查看</span>
+            </button>
+          </div>
+          <div class="figure-frame">
+            <div class="fig-panel is-active" data-fig-panel="lift">
+              <button type="button" class="figure-img-btn" aria-label="放大查看圈选增益与提升度图" data-zoom-src="figures/targeting_lift.png" data-zoom-title="圈选增益与提升度（targeting_lift）" data-zoom-caption="新增与流失人群的累积增益曲线及 Top 5%/10%/20% 提升度（提升度 = 圈选命中率 / 组内基础比例，均在测试用户上计算）。">
+                <img class="img-wide img-wide-lift" src="figures/targeting_lift.png" width="3169" height="1169" loading="eager" alt="新增与流失人群的累积增益曲线以及 Top 5%、10%、20% 圈选提升度柱状图">
+              </button>
+            </div>
+            <div class="fig-panel" data-fig-panel="flow">
+              <button type="button" class="figure-img-btn" aria-label="放大查看 AIPL 用户分层流转矩阵" data-zoom-src="figures/tier_flow_matrix.png" data-zoom-title="AIPL 用户分层流转矩阵（tier_flow_matrix）" data-zoom-caption="前 15 天（行）到后 15 天（列）的用户分层流转矩阵，按行归一化；两期沿用同一套变换与聚类中心。">
+                <img class="img-matrix" src="figures/tier_flow_matrix.png" width="1938" height="1338" loading="lazy" alt="前 15 天到后 15 天的 AIPL 四层及离线用户流转矩阵热力图">
+              </button>
+            </div>
+          </div>
+          <p id="sec3-fig-caption" class="figure-caption">新增与流失人群的累积增益曲线及 Top 5%/10%/20% 提升度（提升度 = 圈选命中率 / 组内基础比例，均在测试用户上计算）。</p>
         </div>
-      </div>
-      <div class="interpretation">
-        <div><h3>差异是否显著</h3><p>按用户做 1,000 次配对 Poisson 自助法。特征工程对分类与回归的提升都显著；调参与集成的增量较小：分类 AUC 提高 0.0004（显著），准确率差异不显著，回归 NMSE 降低 0.0041（显著）。新 APP 推荐相对 EASE 与热门推荐的 NDCG@10 提升、APP 集合相对规则的 F1 提升均显著。</p><a class="source-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/significance_tests.csv">配对自助法检验表 <span aria-hidden="true">↗</span></a></div>
-        <div><h3>数据先修复，再计算指标</h3><p>21 天参照日志中 196 条时钟错乱记录不到总记录的十万分之一，时长却占 89% 左右，个别记录折合数十年；主日志中约 4.5 万条重复上报会话的时长被成倍求和，第 1–15 天另有 2,522 条跨午夜会话被改写为第 1 天开始。逐条对账修复或剔除后，再写入数仓计算指标。</p><a class="source-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/data_audit.csv">数据审查表 <span aria-hidden="true">↗</span></a></div>
+
+        <details class="probe-drawer">
+          <summary>
+            <span class="probe-title">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              展开补充证据：预测模型与消融
+            </span>
+            <span class="probe-hint">AUC <span data-metric="cls_auc">0.943</span> · NMSE <span data-metric="reg_nmse">0.579</span>（−<span data-metric="reg_drop_pct">17.5%</span>）</span>
+          </summary>
+          <div class="probe-body probe-split">
+            <div class="probe-text">
+              <div class="metric-table-wrap">
+                <table>
+                  <caption class="sr-only">分类与时长预测最终模型与规则基线对照</caption>
+                  <thead>
+                    <tr><th scope="col">预测任务与指标</th><th scope="col">最终模型</th><th scope="col">前 15 天规则</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr class="row-accent">
+                      <th scope="row">是否使用（准确率 / AUC）</th>
+                      <td><span data-metric="cls_acc">0.884</span> / <span data-metric="cls_auc">0.943</span></td>
+                      <td><span data-metric="cls_rule_acc">0.878</span> / <span data-metric="cls_rule_auc">0.873</span></td>
+                    </tr>
+                    <tr>
+                      <th scope="row">有效时长（NMSE，越低越好）</th>
+                      <td><strong><span data-metric="reg_nmse">0.579</span></strong>（−<span data-metric="reg_drop_pct">17.5%</span>）</td>
+                      <td><span data-metric="reg_rule_nmse">0.702</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="probe-note"><strong>配对自助法消融检验：</strong>特征工程带来 AUC <strong><span data-metric="fe_auc_delta">+0.0064</span></strong>、NMSE <strong><span data-metric="fe_nmse_delta">−0.054</span></strong>（<span data-metric="fe_sig_label">均显著</span>）；调参与集成再带来 AUC <strong><span data-metric="tune_auc_delta">+0.0004</span></strong>（<span data-metric="tune_auc_sig">显著</span>）、NMSE <strong><span data-metric="tune_nmse_delta">−0.0039</span></strong>（<span data-metric="tune_nmse_sig">显著</span>），<span data-metric="tune_acc_sig">准确率差异不显著（+0.0001）</span>。</p>
+              <p class="protocol-callout"><strong>模型选择口径：</strong>训练用户分成两组：一组用于特征选择与 Optuna 调参，另一组用于比较模型、确定分类阈值与集成成员；测试用户只用于报告指标。</p>
+              <div class="inline-links">
+                <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/significance_tests.csv" target="_blank" rel="noopener">significance_tests.csv ↗</a>
+                <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/ablation_classification.csv" target="_blank" rel="noopener">ablation_classification.csv ↗</a>
+                <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/ablation_regression.csv" target="_blank" rel="noopener">ablation_regression.csv ↗</a>
+              </div>
+            </div>
+            <div class="probe-figure">
+              <div class="figure-frame">
+                <button type="button" class="figure-img-btn" aria-label="放大查看分类与回归逐步消融图" data-zoom-src="figures/ablation.png" data-zoom-title="使用分类与时长回归逐步消融（ablation）" data-zoom-caption="从基础统计特征到行为特征、调参与集成的逐阶段测试集表现对照。">
+                  <img src="figures/ablation.png" width="3568" height="1268" loading="lazy" alt="分类与时长回归从基线（6 个基础特征）到最终集成模型的逐步消融折线图，虚线为沿用前 15 天的规则">
+                </button>
+              </div>
+              <p class="figure-caption">分类（B0–B4）与回归（R0–R4）逐阶段消融对照（点击可放大）。</p>
+            </div>
+          </div>
+        </details>
       </div>
     </section>
 
-    <section id="resources" class="resources-section" aria-labelledby="resources-title">
-      <div class="wrap">
-        <div class="section-heading"><p class="section-number">04 / 继续阅读</p><h2 id="resources-title">从结果进入完整分析</h2><p>方法、代码、SQL 与汇总结果，沿同一条路径展开。</p></div>
-        <div class="resource-links">
-          <a href="report.html"><span class="resource-type">REPORT</span><strong>完整分析报告 <span aria-hidden="true">↗</span></strong><p>保留全部执行输出、图表与模型比较，直接在浏览器阅读。</p></a>
-          <a href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/notebooks/mobile_user_behavior_analytics.ipynb"><span class="resource-type">NOTEBOOK</span><strong>分析 Notebook <span aria-hidden="true">↗</span></strong><p>从日志修复、指标归因、分层与预测，到推荐与实验设计。</p></a>
-          <a href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/tree/main/src/mobile_usage"><span class="resource-type">SOURCE</span><strong>模块化源码与 SQL <span aria-hidden="true">↗</span></strong><p>按环节拆分的 Python 模块，以及 DWD / DWS / ADS 指标 SQL。</p></a>
-          <a href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/tree/main/results"><span class="resource-type">RESULTS</span><strong>结果表 <span aria-hidden="true">↗</span></strong><p>指标体系、归因、分层、模型评价、推荐与显著性检验。</p></a>
+    <!-- ============================================================
+         SCREEN 04 · RECOMMENDATION, EXPERIMENT & RESOURCE CARDS
+         ============================================================ -->
+    <section id="sec-4" class="chapter chapter-chart" data-slide="3" data-label="推荐与实验" aria-labelledby="h-sec-4">
+      <div class="chapter-inner">
+        <div class="chapter-band">
+          <div class="band-head">
+            <div class="eyebrow">
+              <span class="eyebrow-pill pill-mint">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.8 5.2L5 10l5.2 1.8L12 17l1.8-5.2L19 10l-5.2-1.8L12 3Z"/></svg>
+                推荐与实验
+              </span>
+              <div class="inline-links inline-links-inline">
+                <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/recommender_metrics.csv" target="_blank" rel="noopener">recommender_metrics.csv ↗</a>
+                <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/app_set_metrics.csv" target="_blank" rel="noopener">app_set_metrics.csv ↗</a>
+              </div>
+            </div>
+            <h2 id="h-sec-4" tabindex="-1">多路召回加排序，新 APP 推荐更准、更广</h2>
+            <p class="band-summary">并行融合热门、ItemKNN、PureSVD 与 EASE 四路召回并由 LightGBM 统一排序；新 APP NDCG@10 与集合 F1 提升均通过配对自助法显著性检验。</p>
+          </div>
+          <div class="band-evidence">
+            <div class="hairline-metrics" aria-label="推荐系统核心指标对照">
+              <div class="hm-item is-green">
+                <span class="hm-val">0.245</span>
+                <span class="hm-label">新 APP NDCG@10（EASE 0.207 / 热门 0.194）</span>
+              </div>
+              <div class="hm-item">
+                <span class="hm-val">13.4%</span>
+                <span class="hm-label">新 APP 覆盖率（热门 1.5%）</span>
+              </div>
+              <div class="hm-item">
+                <span class="hm-val">0.741</span>
+                <span class="hm-label">APP 集合 F1（规则 0.733）</span>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <div class="figure-panel figure-panel-wide">
+          <div class="figure-bar">
+            <span class="figure-bar-title">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
+              具体 APP 预测与新 APP 推荐对照
+            </span>
+            <button type="button" class="btn-zoom" data-zoom-src="figures/recommender_metrics.png" data-zoom-title="推荐模型效果对照（recommender_metrics）" data-zoom-caption="任务 A 评估全部 APP，任务 B 仅评估前 15 天未使用过的新 APP；展示 NDCG@10、Recall@10 与 HitRate@10。">
+              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+              <span>放大查看</span>
+            </button>
+          </div>
+          <div class="figure-frame">
+            <button type="button" class="figure-img-btn" aria-label="放大查看推荐模型效果对照图" data-zoom-src="figures/recommender_metrics.png" data-zoom-title="推荐模型效果对照（recommender_metrics）" data-zoom-caption="任务 A 评估全部 APP，任务 B 仅评估前 15 天未使用过的新 APP；展示 NDCG@10、Recall@10 与 HitRate@10。">
+              <img class="img-wide img-wide-rec" src="figures/recommender_metrics.png" width="3528" height="1168" loading="eager" alt="具体 APP 使用预测与新 APP 推荐两个任务上各推荐模型的 NDCG@10、Recall@10 与 HitRate@10 对比">
+            </button>
+          </div>
+          <p class="figure-caption">任务 A 评估全部 APP，任务 B 仅评估前 15 天未使用过的新 APP（点击可放大）。</p>
+        </div>
+
+        <details class="probe-drawer">
+          <summary>
+            <span class="probe-title">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              展开补充证据：上线实验设计（CUPED 方差缩减与功效仿真）
+            </span>
+            <span class="probe-hint">ρ = 0.828 · 样本 36,164 → 11,382 · 检出率 94.2%</span>
+          </summary>
+          <div class="probe-body probe-split">
+            <div class="probe-text">
+              <ul class="key-points">
+                <li><strong>CUPED 方差缩减：</strong>利用实验前后使用惯性（<strong>ρ = 0.828</strong>），方差缩减 <strong>68.5%</strong>；检测 2% 相对提升时，每组所需用户由 <strong>36,164</strong> 降至 <strong>11,382</strong>。</li>
+                <li><strong>1,000 次蒙特卡洛模拟：</strong>A/A 假阳性率稳定在 <strong>6.1%（原始）/ 5.8%（CUPED）</strong>，注入 2% 效应后的检出率由 <strong>48.6% 升至 94.2%</strong>。</li>
+              </ul>
+              <div class="inline-links">
+                <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/ab_test_design.csv" target="_blank" rel="noopener">ab_test_design.csv ↗</a>
+              </div>
+            </div>
+            <div class="probe-figure">
+              <div class="figure-frame">
+                <button type="button" class="figure-img-btn" aria-label="放大查看 CUPED 样本量与功效仿真图" data-zoom-src="figures/ab_test_design.png" data-zoom-title="上线实验设计：CUPED 样本量与功效模拟" data-zoom-caption="对比原始指标与 CUPED 协变量调整在 1%–5% 相对效应下的每组所需用户数与 1,000 次模拟检出率。">
+                  <img src="figures/ab_test_design.png" width="3167" height="1169" loading="lazy" alt="原始指标与 CUPED 在每组所需样本量和 1,000 次模拟检出率上的对比图">
+                </button>
+              </div>
+              <p class="figure-caption">原始指标与 CUPED 在不同效应规模下的每组样本需求与模拟检出率（点击可放大）。</p>
+            </div>
+          </div>
+        </details>
+
+        <nav class="resource-bar" aria-label="完整分析报告与代码入口">
+          <a class="res-card res-card-featured" href="report.html">
+            <span class="res-head">
+              <span class="res-title-wrap">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+                <strong>完整分析报告</strong>
+              </span>
+              <span class="res-arrow" aria-hidden="true">↗</span>
+            </span>
+            <span class="res-desc">全部真实执行输出与图表</span>
+          </a>
+          <a class="res-card" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/notebooks/mobile_user_behavior_analytics.ipynb" target="_blank" rel="noopener">
+            <span class="res-head">
+              <span class="res-title-wrap">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <strong>分析 Notebook</strong>
+              </span>
+              <span class="res-arrow" aria-hidden="true">↗</span>
+            </span>
+            <span class="res-desc">端到端清洗、建模与仿真</span>
+          </a>
+          <a class="res-card" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/tree/main/src/mobile_usage" target="_blank" rel="noopener">
+            <span class="res-head">
+              <span class="res-title-wrap">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <strong>模块化源码</strong>
+              </span>
+              <span class="res-arrow" aria-hidden="true">↗</span>
+            </span>
+            <span class="res-desc">src/mobile_usage 拆解模块</span>
+          </a>
+          <a class="res-card" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/tree/main/sql" target="_blank" rel="noopener">
+            <span class="res-head">
+              <span class="res-title-wrap">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>
+                <strong>数仓 SQL</strong>
+              </span>
+              <span class="res-arrow" aria-hidden="true">↗</span>
+            </span>
+            <span class="res-desc">DWD / DWS / ADS 建表与指标</span>
+          </a>
+          <a class="res-card" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/tree/main/results" target="_blank" rel="noopener">
+            <span class="res-head">
+              <span class="res-title-wrap">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
+                <strong>全部结果表</strong>
+              </span>
+              <span class="res-arrow" aria-hidden="true">↗</span>
+            </span>
+            <span class="res-desc">归因、分层、消融与检验表</span>
+          </a>
+        </nav>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer wrap"><p>移动端用户行为分析 <span>指标体系 · 用户分层 · 预测与推荐</span></p><a href="https://github.com/YuanzAAi/mobile-user-behavior-analytics">YuanzAAi / mobile-user-behavior-analytics <span aria-hidden="true">↗</span></a></footer>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>移动端用户行为分析 · 指标归因、用户分层、预测与推荐</span>
+      <a href="https://github.com/YuanzAAi/mobile-user-behavior-analytics" target="_blank" rel="noopener">YuanzAAi / mobile-user-behavior-analytics ↗</a>
+    </div>
+  </footer>
+
+  <!-- Floating Glass Presentation Dock (visible only in Deck Mode) -->
+  <div id="deckBar" class="deck-dock" role="region" aria-label="逐屏演示控制条" hidden>
+    <div class="dock-meta">
+      <span id="deckCounter" class="deck-counter">01 / 04</span>
+      <span id="deckSlideTitle" class="deck-label">概览</span>
+      <div class="dock-dots" aria-hidden="true">
+        <span class="dock-dot is-active" data-dot="0"></span>
+        <span class="dock-dot" data-dot="1"></span>
+        <span class="dock-dot" data-dot="2"></span>
+        <span class="dock-dot" data-dot="3"></span>
+      </div>
+    </div>
+    <div class="dock-actions">
+      <button type="button" id="deckPrev" class="deck-ctrl-btn" aria-label="上一页">← 上一页</button>
+      <button type="button" id="deckNext" class="deck-ctrl-btn deck-ctrl-primary" aria-label="下一页">
+        <span>下一页</span>
+        <span class="arrow-circle arrow-circle-sm" aria-hidden="true">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </span>
+      </button>
+    </div>
+  </div>
+
+  <!-- High-Res Figure Lightbox Dialog -->
+  <dialog id="figLightbox" class="fig-lightbox" aria-labelledby="lightboxTitle">
+    <div class="lightbox-bar">
+      <span id="lightboxTitle" class="lightbox-title">图表放大预览</span>
+      <button type="button" id="lightboxClose" class="deck-ctrl-btn deck-ctrl-exit" aria-label="关闭大图">关闭 <kbd>Esc</kbd></button>
+    </div>
+    <div class="lightbox-body">
+      <img id="lightboxImg" src="" alt="">
+    </div>
+    <p id="lightboxCaption" class="lightbox-caption"></p>
+  </dialog>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/app.js"></script>
 </body>
 </html>

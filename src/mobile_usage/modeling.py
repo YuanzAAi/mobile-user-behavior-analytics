@@ -12,13 +12,12 @@ from lightgbm import LGBMClassifier, LGBMRegressor
 from sklearn.base import BaseEstimator, RegressorMixin, clone
 from sklearn.linear_model import LinearRegression, LogisticRegression, Ridge
 from sklearn.metrics import accuracy_score, f1_score, r2_score, recall_score, roc_auc_score
-from sklearn.model_selection import cross_val_predict
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, StandardScaler
 from xgboost import XGBClassifier, XGBRegressor
 
 from .config import SEED
-from .evaluation import best_threshold, nmse
+from .evaluation import best_threshold, crossfit_threshold_pred, nmse
 
 
 def detect_gpus():
@@ -44,16 +43,20 @@ def iter_folds(fold):
 
 @dataclass
 class CVPlan:
-    """全部训练行做 5 折 OOF；调参与特征选择在训练用户的子集上做 3 折。"""
+    """训练用户分为两部分：调参子集用于特征选择与 Optuna 调参（3 折）；其余用户为选择集，
+    阈值、集成成员与最终模型只按选择集的 OOF 预测选择。全部训练行做 5 折 OOF。"""
     fold5: np.ndarray
     tune_idx: np.ndarray
     fold3_tune: np.ndarray
+    select_idx: np.ndarray
 
 
 def make_cv_plan(row_users, train_users, tune_size=9000, seed=SEED):
-    tune_users = np.random.default_rng(seed).choice(train_users, size=min(len(train_users), tune_size), replace=False)
-    tune_idx = np.where(np.isin(row_users, tune_users))[0]
-    return CVPlan(fold_ids(row_users, 5, seed), tune_idx, fold_ids(row_users[tune_idx], 3, seed))
+    size = min(tune_size, len(train_users) // 3)
+    tune_users = np.random.default_rng(seed).choice(train_users, size=size, replace=False)
+    in_tune = np.isin(row_users, tune_users)
+    tune_idx = np.where(in_tune)[0]
+    return CVPlan(fold_ids(row_users, 5, seed), tune_idx, fold_ids(row_users[tune_idx], 3, seed), np.where(~in_tune)[0])
 
 
 def lgb_model(task):
@@ -237,9 +240,27 @@ def run_cv(spec, params, X, y, task, fold, gpu=None):
     return oof
 
 
+def run_pairwise_cv(spec, params, X, y, task, fold, rows, gpu=None):
+    """Stacking 的嵌套评估用：每对折 (j, k) 用其余折训练一次模型。inner[k] 中第 j 折的预测来自
+    不含 j、k 两折的模型；只预测 rows（选择集）中的行，其余位置为 NaN。"""
+    ks = np.unique(fold)
+    keep = np.zeros(len(y), bool)
+    keep[rows] = True
+    inner = np.full((ks.max() + 1, len(y)), np.nan, dtype=np.float32)
+    for a, j in enumerate(ks):
+        for k in ks[a + 1:]:
+            tr = (fold != j) & (fold != k)
+            model = spec['build'](params, gpu).fit(X.iloc[tr], y.iloc[tr])
+            for p, q in [(j, k), (k, j)]:
+                idx = np.where((fold == p) & keep)[0]
+                inner[q, idx] = predict_out(model, X.iloc[idx], task)
+    return inner
+
+
 class Tuner:
     """Optuna（TPE）调参：每个模型给定试验次数与时间预算，支持 GPU 的模型在多张 GPU 上并行试验；
-    以最优参数在全部训练用户上做 5 折 OOF 预测，再拟合全部训练用户预测测试集。"""
+    以最优参数在全部训练用户上做 5 折 OOF 预测（另对每对折各训练一次，供 Stacking 嵌套评估），
+    再拟合全部训练用户预测测试集；模型比较只看选择集上的 OOF 得分。"""
 
     def __init__(self, plan, gpus, quick=False, seed=SEED):
         self.plan, self.gpus, self.quick, self.seed = plan, gpus, quick, seed
@@ -278,7 +299,7 @@ class Tuner:
         return study.best_params, n_done
 
     def fit_evaluate(self, specs, train, test, target, task, feats):
-        models, ytr = {}, train[target]
+        models, ytr, sel = {}, train[target], self.plan.select_idx
         for name, spec in specs.items():
             cols = spec.get('cols', feats)
             Xtr, Xte = train[cols], test[cols]
@@ -286,10 +307,12 @@ class Tuner:
             params, n_done = self.tune(spec, Xtr, ytr, task)
             gpu = self.gpus[0] if spec.get('gpu') and self.gpus else None
             oof = run_cv(spec, params, Xtr, ytr, task, self.plan.fold5, gpu)
+            inner = run_pairwise_cv(spec, params, Xtr, ytr, task, self.plan.fold5, sel, gpu)
             model = spec['build'](params, gpu).fit(Xtr, ytr)
-            models[name] = {'params': params, 'trials': n_done, 'oof': oof, 'test': predict_out(model, Xte, task),
-                            'model': model, 'seconds': time.time() - t0, 'cv': cv_score(ytr, oof, task)}
-            print(f'{name:<34s} 试验 {n_done:>3d} 次 | CV {"AUC" if task == "clf" else "NMSE"} '
+            models[name] = {'params': params, 'trials': n_done, 'oof': oof, 'inner': inner,
+                            'test': predict_out(model, Xte, task), 'model': model, 'seconds': time.time() - t0,
+                            'cv': cv_score(ytr.iloc[sel], oof[sel], task)}
+            print(f'{name:<34s} 试验 {n_done:>3d} 次 | 选择集 CV {"AUC" if task == "clf" else "NMSE"} '
                   f'{abs(models[name]["cv"]):.4f} | 用时 {models[name]["seconds"]:.0f}s')
         return models
 
@@ -301,57 +324,105 @@ def logit(p):
     return np.log(p / (1 - p))
 
 
-def add_classifier_ensembles(models, ytr, fold5):
-    """Top-3（按 OOF AUC）软投票；以各模型 OOF 概率的 logit 为输入训练逻辑回归元模型（Stacking）。"""
-    base = list(models)
+def meta_predict(meta, X):
+    return meta.predict_proba(X)[:, 1] if hasattr(meta, 'predict_proba') else meta.predict(X)
+
+
+def nested_stacking_oof(models, base, y, plan, fit_meta, transform=None):
+    """嵌套评估元模型：第 k 折的元模型只用不含第 k 折训练的基模型预测（inner[k]）拟合。
+    返回选择集上的 OOF 预测，以及各元模型在自身训练行上的预测 held（held[k] 不依赖第 k 折标签，供交叉拟合阈值）。"""
+    transform = transform or (lambda x: x)
+    sel, fold = plan.select_idx, plan.fold5
+    P_oof = np.column_stack([models[m]['oof'] for m in base])
+    out = np.full(len(y), np.nan)
+    held = np.full(models[base[0]]['inner'].shape, np.nan, dtype=np.float32)
+    for k in np.unique(fold):
+        tr, va = sel[fold[sel] != k], sel[fold[sel] == k]
+        X_tr = transform(np.column_stack([models[m]['inner'][k, tr] for m in base]))
+        meta = fit_meta(X_tr, y[tr])
+        out[va] = meta_predict(meta, transform(P_oof[va]))
+        held[k, tr] = meta_predict(meta, X_tr)
+    return out, held
+
+
+def add_classifier_ensembles(models, ytr, plan):
+    """软投票：选择集 OOF AUC 最高的 3 个模型取平均；Stacking：以各模型概率的 logit 训练逻辑回归元模型。
+    评估第 k 折时不使用第 k 折的标签：软投票的成员按 inner[k]（不含第 k 折训练的基模型预测）排序选出，
+    元模型按嵌套方式评估；两种集成同样记录 inner[k]，供交叉拟合阈值使用。"""
+    base, y, sel, fold = list(models), ytr.to_numpy(), plan.select_idx, plan.fold5
     P_oof = np.column_stack([models[m]['oof'] for m in base])
     P_test = np.column_stack([models[m]['test'] for m in base])
+    vote_oof = np.full(len(y), np.nan)
+    vote_inner = np.full(models[base[0]]['inner'].shape, np.nan, dtype=np.float32)
+    for k in np.unique(fold):
+        tr, va = sel[fold[sel] != k], sel[fold[sel] == k]
+        inner_k = np.column_stack([models[m]['inner'][k, tr] for m in base])
+        members = sorted(range(len(base)), key=lambda i: roc_auc_score(y[tr], inner_k[:, i]), reverse=True)[:3]
+        vote_oof[va] = P_oof[va][:, members].mean(1)
+        vote_inner[k, tr] = inner_k[:, members].mean(1)
     top3 = sorted(base, key=lambda m: models[m]['cv'], reverse=True)[:3]
-    vote_idx = [base.index(m) for m in top3]
-    models['Soft Voting'] = {'oof': P_oof[:, vote_idx].mean(1), 'test': P_test[:, vote_idx].mean(1),
+    models['Soft Voting'] = {'oof': vote_oof, 'inner': vote_inner,
+                             'test': P_test[:, [base.index(m) for m in top3]].mean(1),
                              'params': {'members': top3}, 'trials': 0, 'seconds': 0}
-    meta = LogisticRegression(C=1.0, max_iter=2000)
-    stack_oof = cross_val_predict(meta, logit(P_oof), ytr, method='predict_proba', cv=list(iter_folds(fold5)))[:, 1]
-    meta.fit(logit(P_oof), ytr)
-    models['Stacking'] = {'oof': stack_oof, 'test': meta.predict_proba(logit(P_test))[:, 1],
+
+    def fit_meta(X, t):
+        return LogisticRegression(C=1.0, max_iter=2000).fit(X, t)
+
+    stack_oof, stack_inner = nested_stacking_oof(models, base, y, plan, fit_meta, logit)
+    meta = fit_meta(logit(P_oof[sel]), y[sel])
+    models['Stacking'] = {'oof': stack_oof, 'inner': stack_inner, 'test': meta.predict_proba(logit(P_test))[:, 1],
                           'params': dict(zip(base, meta.coef_[0].round(3))), 'trials': 0, 'seconds': 0}
     return base
 
 
-def summarize_classifiers(models, ytr, yte):
-    """分类阈值在训练集 OOF 上按准确率选取，测试集只用于报告。"""
+def summarize_classifiers(models, ytr, yte, plan):
+    """选择集上比较模型：AUC，以及交叉拟合阈值下的准确率（第 k 折的阈值由 inner[k] 在其余折上选出，
+    不使用第 k 折的标签）。测试集阈值在全部选择集 OOF 上按准确率选取，测试集只用于报告。"""
+    sel = plan.select_idx
+    y_sel, fold_sel = ytr.to_numpy()[sel], plan.fold5[sel]
     test_rows, cv_rows = [], []
     for name, r in models.items():
-        r['cv'] = roc_auc_score(ytr, r['oof'])
-        r['threshold'] = best_threshold(ytr, r['oof'])
+        score = r['oof'][sel]
+        r['cv'] = roc_auc_score(y_sel, score)
+        heldout = r.pop('inner')[:, sel]
+        r['cv_accuracy'] = accuracy_score(y_sel, crossfit_threshold_pred(y_sel, score, fold_sel, heldout))
+        r['threshold'] = best_threshold(y_sel, score)
         pred = (r['test'] >= r['threshold']).astype(int)
         test_rows.append({'model': name, 'accuracy': accuracy_score(yte, pred), 'recall': recall_score(yte, pred),
                           'f1': f1_score(yte, pred), 'auc': roc_auc_score(yte, r['test'])})
-        cv_rows.append({'model': name, 'cv_accuracy': accuracy_score(ytr, (r['oof'] >= r['threshold']).astype(int)),
-                        'cv_auc': r['cv'], 'threshold': r['threshold'], 'optuna_trials': r['trials'],
-                        'seconds': round(r['seconds']), 'best_params': json.dumps(r['params'], ensure_ascii=False, default=str)})
+        cv_rows.append({'model': name, 'cv_accuracy': r['cv_accuracy'], 'cv_auc': r['cv'], 'threshold': r['threshold'],
+                        'optuna_trials': r['trials'], 'seconds': round(r['seconds']),
+                        'best_params': json.dumps(r['params'], ensure_ascii=False, default=str)})
     return pd.DataFrame(test_rows), pd.DataFrame(cv_rows)
 
 
-def add_regressor_stacking(models, ytr, fold5):
-    """以各回归模型的 OOF 预测为输入，用非负线性回归做 Stacking。"""
-    base = list(models)
+def add_regressor_stacking(models, ytr, plan):
+    """以各回归模型的预测为输入，用非负线性回归做 Stacking；选择集 OOF 按嵌套方式评估，
+    测试集元模型用全部选择集 OOF 拟合。"""
+    base, y, sel = list(models), ytr.to_numpy(float), plan.select_idx
     R_oof = np.column_stack([models[m]['oof'] for m in base])
     R_test = np.column_stack([models[m]['test'] for m in base])
-    meta = LinearRegression(positive=True)
-    stack_oof = cross_val_predict(meta, R_oof, ytr, cv=list(iter_folds(fold5)))
-    meta.fit(R_oof, ytr)
-    models['Stacking'] = {'oof': np.maximum(stack_oof, 0), 'test': np.maximum(meta.predict(R_test), 0),
+
+    def fit_meta(X, t):
+        return LinearRegression(positive=True).fit(X, t)
+
+    stack_oof = np.maximum(nested_stacking_oof(models, base, y, plan, fit_meta)[0], 0)
+    meta = fit_meta(R_oof[sel], y[sel])
+    models['Stacking'] = {'oof': stack_oof, 'test': np.maximum(meta.predict(R_test), 0),
                           'params': dict(zip(base, meta.coef_.round(4))), 'trials': 0, 'seconds': 0}
+    for m in base:
+        models[m].pop('inner')
     return base
 
 
-def summarize_regressors(models, ytr, yte):
+def summarize_regressors(models, ytr, yte, plan):
+    sel = plan.select_idx
+    y_sel = ytr.to_numpy(float)[sel]
     test_rows, cv_rows = [], []
     for name, r in models.items():
-        r['cv'] = -nmse(ytr, r['oof'])
+        r['cv'] = -nmse(y_sel, r['oof'][sel])
         test_rows.append({'regressor': name, 'nmse': nmse(yte, r['test']), 'r2': r2_score(yte, r['test'])})
-        cv_rows.append({'regressor': name, 'cv_nmse': -r['cv'], 'cv_r2': r2_score(ytr, r['oof']),
+        cv_rows.append({'regressor': name, 'cv_nmse': -r['cv'], 'cv_r2': r2_score(y_sel, r['oof'][sel]),
                         'optuna_trials': r['trials'], 'seconds': round(r['seconds']),
                         'best_params': json.dumps(r['params'], ensure_ascii=False, default=str)})
     return pd.DataFrame(test_rows), pd.DataFrame(cv_rows)

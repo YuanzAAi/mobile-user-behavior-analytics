@@ -6,7 +6,7 @@ from sklearn.metrics import roc_auc_score
 
 from .config import SEED
 from .evaluation import nmse
-from .modeling import lgb_oof
+from .modeling import iter_folds, lgb_model
 
 K_GRID = [5, 8, 10, 15, 20, 25, 30, 40, 50, 60, 80]
 
@@ -35,20 +35,27 @@ def rank_nonredundant(importance, corr, threshold=0.95):
     return kept
 
 
-def selection_curve(X, y, ranked, task, fold):
-    """候选特征集合：去冗余后 SHAP 排序的前 k 个特征，以及全部特征。分类看 AUC，回归看 NMSE。"""
-    grid = sorted({k for k in K_GRID if k < len(ranked)} | {len(ranked)})
-    candidates = {f'SHAP 前 {k}': ranked[:k] for k in grid}
-    candidates['全部特征'] = list(X.columns)
+def selection_curve(X, y, task, fold, corr, max_k):
+    """候选特征集合：SHAP 排序（去冗余）的前 k 个特征（k 取自 K_GRID），以及全部特征，按分组交叉验证比较。
+    每折的排序只用该折训练部分重新计算，验证折的标签不参与排序。分类看 AUC，回归看 NMSE。"""
+    folds = list(iter_folds(fold))
+    ranked = [rank_nonredundant(shap_importance(X.iloc[tr], y.iloc[tr], task)[0], corr) for tr, _ in folds]
+    m = min([len(r) for r in ranked] + [max_k])
     rows = []
-    for name, cols in candidates.items():
-        oof = lgb_oof(X[cols], y, task, fold)
-        rows.append({'特征集': name, '特征数': len(cols), '得分': roc_auc_score(y, oof) if task == 'clf' else nmse(y, oof)})
-    return pd.DataFrame(rows), candidates
+    for k in [k for k in K_GRID if k <= m] + [None]:
+        oof = np.zeros(len(y))
+        for (tr, va), rk in zip(folds, ranked):
+            cols = list(X.columns) if k is None else rk[:k]
+            model = lgb_model(task).fit(X.iloc[tr][cols], y.iloc[tr])
+            oof[va] = model.predict_proba(X.iloc[va][cols])[:, 1] if task == 'clf' else model.predict(X.iloc[va][cols])
+        rows.append({'特征集': '全部特征' if k is None else f'SHAP 前 {k}', '特征数': X.shape[1] if k is None else k,
+                     '得分': roc_auc_score(y, oof) if task == 'clf' else nmse(y, oof)})
+    return pd.DataFrame(rows)
 
 
-def best_feature_set(curve, candidates, task):
-    """取交叉验证得分最优的特征集合；得分相同时取特征更少的集合（候选按特征数升序排列）。"""
+def best_feature_set(curve, ranked, columns, task):
+    """取交叉验证得分最优的特征集合（候选按特征数升序排列，得分相同时取特征更少者）；
+    入选特征取调参子集全体上的 SHAP 排序前 k 个。"""
     i = curve['得分'].idxmax() if task == 'clf' else curve['得分'].idxmin()
-    name = curve.loc[i, '特征集']
-    return name, candidates[name]
+    name, k = curve.loc[i, '特征集'], int(curve.loc[i, '特征数'])
+    return name, list(columns) if name == '全部特征' else ranked[:k]

@@ -12,16 +12,19 @@ def nmse(y, p):
     return float(np.sqrt(((y - p) ** 2).sum() / ((y - y.mean()) ** 2).sum()))
 
 
-def clf_row(stage, desc, ytr, oof, yte, prob, thr=0.5):
+def clf_row(stage, desc, ytr, oof, yte, prob, cv_idx, thr=0.5, cv_acc=None):
+    """训练集 CV 指标只在 cv_idx（选择集）上计算；cv_acc 为交叉拟合阈值下的准确率，缺省时按固定阈值 thr 计算。"""
+    y_cv, s_cv = np.asarray(ytr)[cv_idx], np.asarray(oof)[cv_idx]
     pred = (prob >= thr).astype(int)
-    return {'阶段': stage, '改进内容': desc, '训练集CV_准确率': accuracy_score(ytr, (oof >= thr).astype(int)),
-            '训练集CV_AUC': roc_auc_score(ytr, oof), '测试集_准确率': accuracy_score(yte, pred),
+    return {'阶段': stage, '改进内容': desc,
+            '训练集CV_准确率': accuracy_score(y_cv, (s_cv >= thr).astype(int)) if cv_acc is None else cv_acc,
+            '训练集CV_AUC': roc_auc_score(y_cv, s_cv), '测试集_准确率': accuracy_score(yte, pred),
             '测试集_召回率': recall_score(yte, pred), '测试集_F1': f1_score(yte, pred), '测试集_AUC': roc_auc_score(yte, prob)}
 
 
-def reg_row(stage, desc, ytr, oof, yte, pred):
-    return {'阶段': stage, '改进内容': desc, '训练集CV_NMSE': nmse(ytr, oof), '测试集_NMSE': nmse(yte, pred),
-            '测试集_R2': r2_score(yte, pred)}
+def reg_row(stage, desc, ytr, oof, yte, pred, cv_idx):
+    return {'阶段': stage, '改进内容': desc, '训练集CV_NMSE': nmse(np.asarray(ytr)[cv_idx], np.asarray(oof)[cv_idx]),
+            '测试集_NMSE': nmse(yte, pred), '测试集_R2': r2_score(yte, pred)}
 
 
 def best_threshold(y_true, score):
@@ -29,6 +32,17 @@ def best_threshold(y_true, score):
     grid = np.unique(np.quantile(score, np.linspace(0.01, 0.99, 197)))
     acc = [accuracy_score(y_true, (score >= t).astype(int)) for t in grid]
     return float(grid[int(np.argmax(acc))])
+
+
+def crossfit_threshold_pred(y_true, score, fold, heldout):
+    """交叉拟合阈值：第 k 折的阈值在其余折上按 heldout[k] 选取（heldout[k] 是完全未使用第 k 折标签得到的预测），
+    再作用于第 k 折的 OOF 得分，返回 0/1 预测，用于无偏地比较准确率。"""
+    y_true, score = np.asarray(y_true), np.asarray(score)
+    pred = np.zeros(len(y_true), int)
+    for k in np.unique(fold):
+        tr, va = fold != k, fold == k
+        pred[va] = score[va] >= best_threshold(y_true[tr], heldout[k][tr])
+    return pred
 
 
 def set_prf(label, pred, n_true_total):
