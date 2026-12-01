@@ -1,0 +1,7 @@
+﻿model,cv_accuracy,cv_auc,threshold,optuna_trials,seconds,best_params
+Logistic Regression,0.8812760272071072,0.9392132395752055,0.4288263694320425,14,242,"{""C"": 21.42302175774105}"
+XGBoost,0.8829122709605774,0.9423640838264515,0.5048324680328369,60,619,"{""n_estimators"": 951, ""learning_rate"": 0.01024360551226544, ""max_depth"": 6, ""min_child_weight"": 1.4578938248882987, ""subsample"": 0.65629107934678, ""colsample_bytree"": 0.3495629231759035, ""reg_lambda"": 0.008260619701042913, ""reg_alpha"": 0.002437708626237478}"
+LightGBM,0.8828480705163798,0.9425307010480081,0.48466868365679344,32,825,"{""n_estimators"": 302, ""learning_rate"": 0.020846735212100134, ""num_leaves"": 70, ""min_child_samples"": 88, ""subsample"": 0.6149552293774516, ""colsample_bytree"": 0.307270361247754, ""reg_lambda"": 0.0163071929178213, ""reg_alpha"": 0.028663239437757844}"
+CatBoost,0.882638117712382,0.9423581318647625,0.50229580183123,30,443,"{""iterations"": 994, ""learning_rate"": 0.03319041580955081, ""depth"": 7, ""l2_leaf_reg"": 7.933313975120377}"
+Soft Voting,0.882979941699056,0.9425209394366852,0.48658100680774413,0,0,"{""members"": [""LightGBM"", ""XGBoost"", ""CatBoost""]}"
+Stacking,0.8829313575791227,0.942537663073979,0.4915695091398858,0,0,"{""Logistic Regression"": -0.125, ""XGBoost"": 0.371, ""LightGBM"": 0.379, ""CatBoost"": 0.391}"
