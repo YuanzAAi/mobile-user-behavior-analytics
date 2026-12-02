@@ -10,6 +10,7 @@ from sklearn.utils.extmath import randomized_svd
 
 from .config import SEED
 from .evaluation import set_prf
+from .features import window_sessions
 
 TOPK, N_CAND, BLOCK = 10, 50, 2048
 DISC = 1 / np.log2(np.arange(2, TOPK + 2))
@@ -34,20 +35,22 @@ class ItemSpace:
     n_classes: int
 
 
-def build_item_space(sessions, users, catalog, min_users=10):
-    """物品池：30 天内使用用户数超过 min_users 的常用 APP（只限定候选范围，不进入任何特征）。"""
-    app_users = (pd.concat([d.loc[d['app_id'].isin(catalog.ids), ['user_id', 'app_id']] for d in sessions])
-                 .drop_duplicates().groupby('app_id').size())
+def build_item_space(df, day_lo, day_hi, users, catalog, min_users=10):
+    """物品池：历史窗口内使用用户数超过 min_users 的常用 APP（只限定候选范围，不进入任何特征）。"""
+    d = window_sessions(df, day_lo, day_hi, completed=True)
+    app_users = d.loc[d['app_id'].isin(catalog.ids), ['user_id', 'app_id']].drop_duplicates().groupby('app_id').size()
     items = np.sort(app_users.index[app_users > min_users].to_numpy())
     return ItemSpace(users, items, catalog.cls_code.reindex(items).to_numpy(), catalog.n_classes)
 
 
-def interactions(df, day_lo, day_hi, space):
-    """隐式反馈矩阵：交互强度为用户使用该 APP 的天数（log1p）；同时返回 用户×APP 的历史统计。"""
-    d = df[df['user_id'].isin(space.users) & df['app_id'].isin(space.items)]
+def interactions(df, day_lo, day_hi, space, completed=True):
+    """隐式反馈矩阵：交互强度为用户使用该 APP 的天数（log1p）；同时返回 用户×APP 的历史统计。
+    completed 见 features.window_sessions：作为历史取 True，作为标准答案取 False。"""
+    d = window_sessions(df, day_lo, day_hi, completed)
+    d = d[d['user_id'].isin(space.users) & d['app_id'].isin(space.items)]
     g = pd.DataFrame({'u': np.searchsorted(space.users, d['user_id'].to_numpy()),
                       'i': np.searchsorted(space.items, d['app_id'].to_numpy()),
-                      'day': d['start_day'].clip(day_lo, day_hi).to_numpy() - day_lo,
+                      'day': d['start_day'].to_numpy() - day_lo,
                       'duration': d['duration'].to_numpy(float)})
     agg = g.groupby(['u', 'i']).agg(days=('day', 'nunique'), duration=('duration', 'sum'),
                                     count=('day', 'size'), last=('day', 'max')).reset_index()
@@ -298,7 +301,7 @@ def lgb_n_params(model):
 
 def recommend_new(cand, ranker, feats, exclude_agg, n_items, k=TOPK):
     """排除历史窗口内用过的 APP 与 exclude_agg 中的 用户×APP，按排序模型得分为每个用户取前 k 个。"""
-    used = pd.Index(exclude_agg['u'].to_numpy(np.int64) * n_items + exclude_agg['i'].to_numpy(np.int64))
+    used = exclude_agg['u'].to_numpy(np.int64) * n_items + exclude_agg['i'].to_numpy(np.int64)
     key = cand['u'].to_numpy(np.int64) * n_items + cand['i'].to_numpy(np.int64)
-    cand = cand[(cand['in_history'] == 0) & (used.get_indexer(key) < 0)]
+    cand = cand[(cand['in_history'] == 0) & ~np.isin(key, used)]
     return top_by_user(cand, ranker.predict_proba(cand[feats])[:, 1], k)

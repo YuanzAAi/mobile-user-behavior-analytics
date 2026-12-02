@@ -4,13 +4,17 @@ import pandas as pd
 from scipy import stats
 
 from .config import SEED
+from .features import window_sessions
 
 Z_SUM = stats.norm.ppf(0.975) + stats.norm.ppf(0.8)  # 双侧 α = 0.05、功效 80%
 
 
-def user_daily_minutes(df, users, app_ids, window_days):
-    d = df[df['app_id'].isin(app_ids)]
-    return d.groupby('user_id')['duration'].sum().reindex(users, fill_value=0).to_numpy(float) / window_days / 60
+def user_daily_minutes(df, users, app_ids, day_lo, day_hi, completed):
+    """窗口内常用 APP 的人均日使用分钟数；completed 见 features.window_sessions，实验前协变量取 True。"""
+    d = window_sessions(df, day_lo, day_hi, completed)
+    d = d[d['app_id'].isin(app_ids)]
+    minutes = d.groupby('user_id')['duration'].sum().reindex(users, fill_value=0).to_numpy(float) / 60
+    return minutes / (day_hi - day_lo + 1)
 
 
 class ABDesign:

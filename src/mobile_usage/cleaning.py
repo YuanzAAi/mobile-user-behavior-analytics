@@ -83,7 +83,7 @@ def repair_evidence(df, ck):
 
 def app_type_mode(raw):
     return (pd.concat([df[['app_id', 'app_type']] for df in raw.values()])
-            .dropna().groupby('app_id')['app_type'].mean().round())
+            .dropna().groupby('app_id')['app_type'].agg(lambda s: s.mode().iloc[0]))
 
 
 def repair_records(df, ck, type_mode):

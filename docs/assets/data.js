@@ -10,13 +10,13 @@ window.MOBILE_METRICS = {
   cls_rule_auc: "0.873",
 
   // 2. 时长回归：有效日均时长 NMSE（results/ablation_regression.csv）
-  reg_nmse: "0.579",
-  reg_rule_nmse: "0.702",
-  reg_drop_pct: "17.5%",
+  reg_nmse: "0.580",
+  reg_rule_nmse: "0.700",
+  reg_drop_pct: "17.1%",
 
   // 3. 概率圈选：Top 10% 提升度与命中率（results/targeting_lift.csv）
-  lift_new_top10: "3.45×",
-  lift_new_hit: "31.6%",
+  lift_new_top10: "3.43×",
+  lift_new_hit: "31.4%",
   lift_new_base: "9.2%",
   lift_churn_top10: "3.33×",
   lift_churn_hit: "56.7%",
@@ -24,13 +24,13 @@ window.MOBILE_METRICS = {
 
   // 4. 消融增量与配对自助法检验（results/significance_tests.csv）
   fe_auc_delta: "+0.0064",
-  fe_nmse_delta: "−0.054",
+  fe_nmse_delta: "−0.053",
   fe_sig_label: "均显著",
-  tune_auc_delta: "+0.0004",
+  tune_auc_delta: "+0.0003",
   tune_auc_sig: "显著",
-  tune_nmse_delta: "−0.0039",
+  tune_nmse_delta: "−0.0055",
   tune_nmse_sig: "显著",
-  tune_acc_sig: "准确率差异不显著（+0.0001）",
+  tune_acc_sig: "准确率 +0.0005（显著）",
 };
 
 window.MOBILE_SERIES = {
@@ -39,12 +39,12 @@ window.MOBILE_SERIES = {
   anomaly_days: [7, 20, 21, 26, 27],
 
   // 圈选提升度：Top 5% / 10% / 20%（results/targeting_lift.csv）
-  lift_new: [4.2, 3.45, 2.71],
-  lift_churn: [3.7, 3.33, 2.89],
+  lift_new: [4.20, 3.43, 2.71],
+  lift_churn: [3.65, 3.33, 2.90],
 
   // 新 APP 推荐 NDCG@10：热门 / EASE / 排序模型（results/recommender_metrics.csv）
-  ndcg_new_app: [0.194, 0.207, 0.245],
+  ndcg_new_app: [0.196, 0.209, 0.246],
 
   // 检测 2% 相对提升时每组所需用户数：原始指标 / CUPED（results/ab_test_design.csv）
-  ab_sample_size: [36164, 11382],
+  ab_sample_size: [36164, 11407],
 };

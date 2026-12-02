@@ -1193,19 +1193,6 @@ h2 {
   color: var(--body);
 }
 
-.protocol-callout {
-  margin-top: 12px;
-  padding: 10px 14px;
-  background: var(--accent-tint);
-  border: 1px solid var(--accent-line);
-  border-left: 3px solid var(--accent);
-  border-radius: 10px;
-  font-size: 13.1px;
-  line-height: 1.64;
-  color: var(--ink-soft);
-}
-.protocol-callout strong { color: var(--ink); }
-
 .resource-bar {
   margin-top: 14px;
   display: grid;

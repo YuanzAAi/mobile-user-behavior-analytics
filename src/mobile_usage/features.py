@@ -29,14 +29,23 @@ def day_profile(day_dur, day_act, prefix):
             f'{prefix}day_std': day_dur.std(1)}
 
 
-def user_category_table(df, users, day_lo, day_hi, catalog, full=True):
+def window_sessions(df, day_lo, day_hi, completed):
+    """会话按开始日归入窗口；completed=True 时只保留窗口最后一天结束前已结束的会话（截止时刻可观测的部分）。"""
+    keep = df['start_day'].between(day_lo, day_hi)
+    if completed:
+        keep &= df['end_day'] <= day_hi
+    return df[keep]
+
+
+def user_category_table(df, users, day_lo, day_hi, catalog, full=True, completed=True):
     """每个 用户×类别 一行（行号 = 用户序号×20 + 类别编码）：该时段的使用标记、有效日均时长与 6 个基础统计特征；
-    full=True 时加入类别行为特征与用户整体画像。"""
+    full=True 时加入类别行为特征与用户整体画像。completed 见 window_sessions：特征取 True，标签取 False。"""
+    df = window_sessions(df, day_lo, day_hi, completed)
     n_cls = catalog.n_classes
     n_days, U, N = day_hi - day_lo + 1, len(users), len(users) * n_cls
     d = df[df['user_id'].isin(users) & df['app_id'].isin(catalog.ids)]
     key = np.searchsorted(users, d['user_id'].to_numpy()) * n_cls + d['app_id'].map(catalog.cls_code).to_numpy()
-    day = d['start_day'].clip(day_lo, day_hi).to_numpy() - day_lo
+    day = d['start_day'].to_numpy() - day_lo
     dur, up, down = (d[c].to_numpy(float) for c in ['duration', 'up_flow', 'down_flow'])
     cnt = np.bincount(key, minlength=N)
     dur_sum, up_sum, down_sum = (np.bincount(key, w, minlength=N) for w in (dur, up, down))
@@ -72,7 +81,7 @@ def user_category_table(df, users, day_lo, day_hi, catalog, full=True):
     # ---- 用户整体画像（全部 APP） ----
     du = df[df['user_id'].isin(users)]
     uu = np.searchsorted(users, du['user_id'].to_numpy())
-    uday = du['start_day'].clip(day_lo, day_hi).to_numpy() - day_lo
+    uday = du['start_day'].to_numpy() - day_lo
     udur = du['duration'].to_numpy(float)
     u_cnt = np.bincount(uu, minlength=U)
     u_dur = np.bincount(uu, udur, minlength=U)
@@ -106,7 +115,7 @@ def build_samples(df_feat, df_label, catalog, feat_window, label_window):
     """只保留两个时段都有记录的用户（后 15 天没有任何记录意味着设备未被监测，而不是“没有使用”）。"""
     users = np.intersect1d(df_feat['user_id'].unique(), df_label['user_id'].unique())
     data = user_category_table(df_feat, users, *feat_window, catalog)
-    labels = user_category_table(df_label, users, *label_window, catalog, full=False)
+    labels = user_category_table(df_label, users, *label_window, catalog, full=False, completed=False)
     data[TARGET_CLF] = labels['use'].to_numpy()
     data[TARGET_REG] = labels['eff_daily_duration'].to_numpy()
     return data, labels, users

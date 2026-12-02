@@ -7,7 +7,7 @@ from .config import SEED
 
 
 def nmse(y, p):
-    # NMSE = sqrt(SSE / SST)，原始量纲
+    # NMSE = sqrt(SSE / SST)：在原始时长尺度上计算，无量纲
     y, p = np.asarray(y, float), np.asarray(p, float)
     return float(np.sqrt(((y - p) ** 2).sum() / ((y - y.mean()) ** 2).sum()))
 
