@@ -14584,12 +14584,12 @@ body[data-format='mobile'] .jp-OutputArea-child .jp-OutputArea-output {
 <p><strong>分析目标</strong></p>
 <ol>
 <li>运营分析：建立使用时长的指标体系与日度看板，识别异动并归因；</li>
-<li>用户分层：基于 20 类常用 APP 的使用数据做 K-means 分层（AIPL），刻画各层的使用结构与层间流转；</li>
+<li>用户分层：基于 20 类常用 APP 的使用数据，用 K-means 按使用强度分层，刻画各层的使用结构与层间流转；</li>
 <li>使用预测：根据第 1–15 天的使用记录，预测第 16–30 天每个用户会使用哪些类别与具体 APP，以及每一类 APP 的有效日均使用时长；</li>
 <li>推荐系统：为每个用户推荐其可能感兴趣的 APP（物品池为第 1–15 天使用用户数超过 10 的常用 APP），给出模型描述、参数量与评价指标；</li>
-<li>业务落地：把预测结果用于新增 / 流失人群圈选、上线 AB 实验设计与分层运营。</li>
+<li>业务应用：用预测结果圈选潜在新增与流失人群，设计上线 A/B 实验与分层运营策略。</li>
 </ol>
-<p><strong>主线</strong>：先按业务规则审查并修复日志，用 SQL 搭建指标体系与日度看板并对异动做归因；再以“前 15 天特征 → 后 15 天标签”构建 用户×类别 样本，经特征工程、SHAP 特征选择、Optuna 调参、零膨胀建模与集成完成预测，用多路召回 + LightGBM 排序完成推荐；用消融实验与配对自助法量化每一步对测试集指标的贡献及其显著性，最后把模型落到新增 / 流失圈选、AB 实验设计与分层运营策略。</p>
+<p><strong>主线</strong>：先按业务规则审查并修复日志，用 SQL 搭建指标体系与日度看板并对异动做归因；再以“前 15 天特征 → 后 15 天标签”构建 用户×类别 样本，经特征工程、SHAP 特征选择、Optuna 调参、零膨胀建模与集成完成预测，用多路召回 + LightGBM 排序完成推荐；用消融实验与配对自助法量化每一步对测试集指标的贡献及其显著性，最后把模型结果用于新增 / 流失圈选、A/B 实验设计与分层运营策略。</p>
 <table>
 <thead><tr>
 <th>节</th>
@@ -14603,7 +14603,7 @@ body[data-format='mobile'] .jp-OutputArea-child .jp-OutputArea-output {
 </tr>
 <tr>
 <td>2</td>
-<td>用户分层（K-means / AIPL）、分层画像与分层流转</td>
+<td>用户分层（K-means，按使用强度分四层）、分层画像与分层流转</td>
 </tr>
 <tr>
 <td>3</td>
@@ -14619,7 +14619,7 @@ body[data-format='mobile'] .jp-OutputArea-child .jp-OutputArea-output {
 </tr>
 <tr>
 <td>9</td>
-<td>具体 APP 使用预测与推荐系统（多路召回 + LightGBM 排序）、上线 AB 实验设计</td>
+<td>具体 APP 使用预测与推荐系统（多路召回 + LightGBM 排序）、上线 A/B 实验设计</td>
 </tr>
 <tr>
 <td>10</td>
@@ -15888,7 +15888,7 @@ class="
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput " data-mime-type="text/markdown">
-<h3 id="2.3-%E5%88%86%E5%B1%82%E7%94%BB%E5%83%8F">2.3 &#20998;&#23618;&#30011;&#20687;<a class="anchor-link" href="#2.3-%E5%88%86%E5%B1%82%E7%94%BB%E5%83%8F">&#182;</a></h3><p>按层统计 20 类 APP 的使用时长结构、4 个时段的使用分布、总流量与使用次数。K-means 的簇号已按使用强度从低到高排序；K=4 时对应 AIPL 用户分层（A 认知 → I 兴趣 → P 使用 → L 忠诚），否则按活跃度等级命名。</p>
+<h3 id="2.3-%E5%88%86%E5%B1%82%E7%94%BB%E5%83%8F">2.3 &#20998;&#23618;&#30011;&#20687;<a class="anchor-link" href="#2.3-%E5%88%86%E5%B1%82%E7%94%BB%E5%83%8F">&#182;</a></h3><p>按层统计 20 类 APP 的使用时长结构、4 个时段的使用分布、总流量与使用次数。K-means 的簇号已按使用强度从低到高排序；K=4 时，四层在图表中依次标为 A、I、P、L（对应浅度、轻度、中度、重度），否则按活跃度等级命名。</p>
 
 </div>
 </div>
@@ -16074,7 +16074,7 @@ class="
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput " data-mime-type="text/markdown">
-<h3 id="2.4-%E5%88%86%E5%B1%82%E6%B5%81%E8%BD%AC%EF%BC%88%E5%89%8D-15-%E5%A4%A9-%E2%86%92-%E5%90%8E-15-%E5%A4%A9%EF%BC%89">2.4 &#20998;&#23618;&#27969;&#36716;&#65288;&#21069; 15 &#22825; &#8594; &#21518; 15 &#22825;&#65289;<a class="anchor-link" href="#2.4-%E5%88%86%E5%B1%82%E6%B5%81%E8%BD%AC%EF%BC%88%E5%89%8D-15-%E5%A4%A9-%E2%86%92-%E5%90%8E-15-%E5%A4%A9%EF%BC%89">&#182;</a></h3><p>每个时段的使用量按 30 天口径折算（时长、流量、次数 ×2，次均指标不变），沿用 2.1–2.2 拟合好的 log1p + Min-Max 变换与聚类中心，分别给前、后 15 天归层；该时段常用 APP 零流量的用户归入离线层。两个时段都在线的用户按 AIPL 层级比较升级、保持与降级。</p>
+<h3 id="2.4-%E5%88%86%E5%B1%82%E6%B5%81%E8%BD%AC%EF%BC%88%E5%89%8D-15-%E5%A4%A9-%E2%86%92-%E5%90%8E-15-%E5%A4%A9%EF%BC%89">2.4 &#20998;&#23618;&#27969;&#36716;&#65288;&#21069; 15 &#22825; &#8594; &#21518; 15 &#22825;&#65289;<a class="anchor-link" href="#2.4-%E5%88%86%E5%B1%82%E6%B5%81%E8%BD%AC%EF%BC%88%E5%89%8D-15-%E5%A4%A9-%E2%86%92-%E5%90%8E-15-%E5%A4%A9%EF%BC%89">&#182;</a></h3><p>每个时段的使用量按 30 天口径折算（时长、流量、次数 ×2，次均指标不变），沿用 2.1–2.2 拟合好的 log1p + Min-Max 变换与聚类中心，分别给前、后 15 天归层；该时段常用 APP 零流量的用户归入离线层。两个时段都在线的用户按四层的高低比较升级、保持与降级。</p>
 
 </div>
 </div>
@@ -17200,7 +17200,7 @@ class="
 <p><strong>特征</strong>（全部来自第 1–15 天）：</p>
 <ul>
 <li>基础统计（6 个）：日均下行流量、单次最大上/下行流量、单次最长时长、次均上/下行流量；</li>
-<li>类别行为：使用次数/时长/流量、RFM（活跃天数、最近一次距窗口末、首末跨度、平均间隔）、近 3 天使用、线性趋势、逐日时长序列、4 个时段的时长占比、类内使用的 APP 数；</li>
+<li>类别行为：使用次数/时长/流量、活跃与间隔特征（活跃天数、最近一次距窗口末、首末跨度、平均间隔）、近 3 天使用、线性趋势、逐日时长序列、4 个时段的时长占比、类内使用的 APP 数；</li>
 <li>用户整体画像：全部 APP 的使用量、活跃度、时段结构与 20 类时长占比；</li>
 <li>类别先验：训练用户中该类的使用率、使用者有效日均时长中位数、类内常用 APP 数。</li>
 </ul>
@@ -17376,7 +17376,7 @@ class="
 <ul>
 <li><strong>B0/R0 基线</strong>：6 个基础统计特征 + 类别编码，未修复的日志</li>
 <li><strong>B1/R1 + 数据修复</strong>：修复跨午夜/重复上报记录、剔除时钟错乱记录</li>
-<li><strong>B2/R2 + 类别行为特征</strong>：类别 RFM、逐日序列、时段结构、用户整体画像与类别先验</li>
+<li><strong>B2/R2 + 类别行为特征</strong>：类别的活跃与间隔特征、逐日序列、时段结构、用户整体画像与类别先验</li>
 <li><strong>B3/R3、B4/R4</strong>：Optuna 调参后的最优单模型、集成与零膨胀建模（第 7、8 节，第 10 节汇总）；这两步同时改变特征集合、算法与参数，属于方案对照</li>
 <li><strong>参照规则</strong>：后 15 天是否使用 = 前 15 天是否用过；有效日均时长 = 前 15 天的有效日均时长</li>
 </ul>
@@ -18303,7 +18303,7 @@ class="
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput " data-mime-type="text/markdown">
 <h2 id="8.-%E5%9B%9E%E5%BD%92%EF%BC%9A%E5%90%8E15%E5%A4%A9%E5%90%84%E7%B1%BB-APP-%E7%9A%84%E6%9C%89%E6%95%88%E6%97%A5%E5%9D%87%E4%BD%BF%E7%94%A8%E6%97%B6%E9%95%BF">8. &#22238;&#24402;&#65306;&#21518;15&#22825;&#21508;&#31867; APP &#30340;&#26377;&#25928;&#26085;&#22343;&#20351;&#29992;&#26102;&#38271;<a class="anchor-link" href="#8.-%E5%9B%9E%E5%BD%92%EF%BC%9A%E5%90%8E15%E5%A4%A9%E5%90%84%E7%B1%BB-APP-%E7%9A%84%E6%9C%89%E6%95%88%E6%97%A5%E5%9D%87%E4%BD%BF%E7%94%A8%E6%97%B6%E9%95%BF">&#182;</a></h2><ul>
 <li>模型：岭回归（线性基线）与 XGBoost、LightGBM、CatBoost，调参与评估流程同第 7 节；</li>
-<li>针对零膨胀、长尾的目标：GBDT 的目标函数由 Optuna 在平方误差与 Tweedie 之间选择；另建<strong>两阶段 hurdle 模型</strong>：E[y] = P(使用) × E[y∣使用]，第一阶段复用分类任务调好的 LightGBM，第二阶段只在使用者上拟合时长（目标函数在平方误差 / Gamma / Tweedie 中选择）；</li>
+<li>针对零膨胀、长尾的目标：GBDT 的目标函数由 Optuna 在平方误差与 Tweedie 之间选择；另建<strong>两部分（hurdle）模型</strong>：E[y] = P(使用) × E[y∣使用]，第一阶段复用分类任务调好的 LightGBM，第二阶段只在使用者上拟合时长（目标函数在平方误差 / Gamma / Tweedie 中选择）；</li>
 <li>所有预测截断到非负；最后以非负线性回归做 Stacking（嵌套评估，同第 7 节）；模型比较同样只看选择集；</li>
 <li>评价：NMSE = sqrt(SSE/SST)（无量纲，NMSE² = 1 − R²）与 R²。</li>
 </ul>
@@ -20349,7 +20349,7 @@ class="
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput " data-mime-type="text/markdown">
-<h3 id="9.5-%E4%B8%8A%E7%BA%BF-AB-%E5%AE%9E%E9%AA%8C%E8%AE%BE%E8%AE%A1">9.5 &#19978;&#32447; AB &#23454;&#39564;&#35774;&#35745;<a class="anchor-link" href="#9.5-%E4%B8%8A%E7%BA%BF-AB-%E5%AE%9E%E9%AA%8C%E8%AE%BE%E8%AE%A1">&#182;</a></h3><p>推荐系统上线前的实验设计与离线模拟：以用户为随机化单元、50/50 分流，主指标为实验期 15 天内用户 20 类常用 APP 的日均使用时长（分钟）；以该用户实验前 15 天的同一指标做 CUPED 方差缩减（实验前指标只用第 15 天结束前已结束的会话，实验期按会话开始日归属）：Y′ = Y − θ(X − X̄)，θ = Cov(X, Y) / Var(X)，方差缩减比例为 ρ²。以第 1–15 天为实验前、第 16–30 天为实验期，两个时段都有观测的用户为实验总体：</p>
+<h3 id="9.5-%E4%B8%8A%E7%BA%BF-A/B-%E5%AE%9E%E9%AA%8C%E8%AE%BE%E8%AE%A1">9.5 &#19978;&#32447; A/B &#23454;&#39564;&#35774;&#35745;<a class="anchor-link" href="#9.5-%E4%B8%8A%E7%BA%BF-A/B-%E5%AE%9E%E9%AA%8C%E8%AE%BE%E8%AE%A1">&#182;</a></h3><p>推荐系统上线前的实验设计与离线模拟：以用户为随机化单元、50/50 分流，主指标为实验期 15 天内用户 20 类常用 APP 的日均使用时长（分钟）；以该用户实验前 15 天的同一指标做 CUPED 方差缩减（实验前指标只用第 15 天结束前已结束的会话，实验期按会话开始日归属）：Y′ = Y − θ(X − X̄)，θ = Cov(X, Y) / Var(X)，方差缩减比例为 ρ²。以第 1–15 天为实验前、第 16–30 天为实验期，两个时段都有观测的用户为实验总体：</p>
 <ul>
 <li>样本量：双侧 α = 0.05、功效 80%，每组所需用户数 n = 2(z₀.₉₇₅ + z₀.₈)²σ² / (δ·μ)²，δ 为相对最小可检测效应（MDE）；</li>
 <li>A/A 模拟：1000 次随机分组、不施加效应，Welch t 检验的假阳性率应接近 5%；</li>

@@ -809,6 +809,7 @@ h2 {
   line-height: 1.36;
   color: var(--muted);
 }
+.flow-sub .nowrap { white-space: nowrap; }
 
 /* ==========================================================================
    SCREENS 02–04 · Full-Width Gallery Layout (1,200px+ Wide Charts)

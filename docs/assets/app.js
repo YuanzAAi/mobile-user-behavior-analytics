@@ -343,8 +343,8 @@
      5. Screen 03 Sliding Segmented Switcher (Main / Secondary Figure)
      ======================================================================== */
   const figCaptions = {
-    lift: "按最终分类模型（LightGBM）的使用概率，对测试用户的 用户×品类 组合排序：新增与流失人群的累积增益曲线及 Top 5%/10%/20% 提升度（提升度 = 圈选命中率 / 组内基础比例）。",
-    flow: "前 15 天（行）到后 15 天（列）的用户分层流转矩阵，按行归一化；两期沿用同一套变换与聚类中心（半月用量 ×2 折算到 30 天口径）。",
+    lift: "按最终分类模型（LightGBM）的使用概率，对测试用户的“用户×类别”组合排序：新增与流失人群的累积增益曲线及 Top 5%/10%/20% 提升度（提升度 = 圈选命中率 / 组内基础比例）。",
+    flow: "前 15 天（行）到后 15 天（列）的用户分层流转矩阵，按行归一化；两期沿用同一套变换与聚类中心（半月用量 ×2 折算到 30 天口径）；图中 A、I、P、L 依次对应浅度、轻度、中度、重度四层。",
   };
 
   document.querySelectorAll("[data-fig-tab]").forEach((btn) => {
@@ -366,7 +366,7 @@
         const activeImg = document.querySelector(`[data-fig-panel="${key}"] img`);
         if (activeImg) {
           zoomBtn.setAttribute("data-zoom-src", activeImg.getAttribute("src") || "");
-          zoomBtn.setAttribute("data-zoom-title", key === "lift" ? "圈选增益与提升度（targeting_lift）" : "AIPL 用户分层流转矩阵（tier_flow_matrix）");
+          zoomBtn.setAttribute("data-zoom-title", key === "lift" ? "圈选增益与提升度（targeting_lift）" : "用户分层流转矩阵（tier_flow_matrix）");
           zoomBtn.setAttribute("data-zoom-caption", figCaptions[key] || "");
         }
       }
