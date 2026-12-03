@@ -15,18 +15,18 @@ window.MOBILE_METRICS = {
   reg_drop_pct: "17.1%",
 
   // 3. 概率圈选：Top 10% 提升度与命中率（results/targeting_lift.csv）
-  lift_new_top10: "3.43×",
-  lift_new_hit: "31.4%",
+  lift_new_top10: "3.45×",
+  lift_new_hit: "31.6%",
   lift_new_base: "9.2%",
-  lift_churn_top10: "3.33×",
-  lift_churn_hit: "56.7%",
+  lift_churn_top10: "3.34×",
+  lift_churn_hit: "56.9%",
   lift_churn_base: "17.0%",
 
   // 4. 消融增量与配对自助法检验（results/significance_tests.csv）
   fe_auc_delta: "+0.0064",
   fe_nmse_delta: "−0.053",
   fe_sig_label: "均显著",
-  tune_auc_delta: "+0.0003",
+  tune_auc_delta: "+0.0004",
   tune_auc_sig: "显著",
   tune_nmse_delta: "−0.0055",
   tune_nmse_sig: "显著",
@@ -39,8 +39,8 @@ window.MOBILE_SERIES = {
   anomaly_days: [7, 20, 21, 26, 27],
 
   // 圈选提升度：Top 5% / 10% / 20%（results/targeting_lift.csv）
-  lift_new: [4.20, 3.43, 2.71],
-  lift_churn: [3.65, 3.33, 2.90],
+  lift_new: [4.21, 3.45, 2.70],
+  lift_churn: [3.68, 3.34, 2.89],
 
   // 新 APP 推荐 NDCG@10：热门 / EASE / 排序模型（results/recommender_metrics.csv）
   ndcg_new_app: [0.196, 0.209, 0.246],

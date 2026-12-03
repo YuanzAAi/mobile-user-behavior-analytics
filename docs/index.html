@@ -163,8 +163,8 @@
                 <button type="button" class="kpi-jump" data-jump="2" aria-label="前往分层与圈选">↗</button>
               </div>
               <dt class="kpi-label">圈选 Top 10% 提升度</dt>
-              <dd class="kpi-val"><span data-metric="lift_new_top10">3.43×</span> <span class="kpi-val-sub">/ <span data-metric="lift_churn_top10">3.33×</span></span></dd>
-              <dd class="kpi-note">新增 <span data-metric="lift_new_hit">31.4%</span> · 流失 <span data-metric="lift_churn_hit">56.7%</span></dd>
+              <dd class="kpi-val"><span data-metric="lift_new_top10">3.45×</span> <span class="kpi-val-sub">/ <span data-metric="lift_churn_top10">3.34×</span></span></dd>
+              <dd class="kpi-note">新增 <span data-metric="lift_new_hit">31.6%</span> · 流失 <span data-metric="lift_churn_hit">56.9%</span></dd>
             </div>
             <div id="spark-lift" class="kpi-spark"></div>
           </div>
@@ -255,7 +255,7 @@
               </span>
               <span class="flow-copy">
                 <span class="flow-name">预测与圈选</span>
-                <span class="flow-sub">Top 10% <span data-metric="lift_new_top10">3.43×</span> / <span data-metric="lift_churn_top10">3.33×</span></span>
+                <span class="flow-sub">Top 10% <span data-metric="lift_new_top10">3.45×</span> / <span data-metric="lift_churn_top10">3.34×</span></span>
               </span>
             </button>
 
@@ -395,12 +395,12 @@
           <div class="band-evidence">
             <div class="hairline-metrics hairline-metrics-2" aria-label="Top 10% 圈选核心提升度">
               <div class="hm-item is-accent">
-                <span class="hm-val" data-metric="lift_new_top10">3.43×</span>
-                <span class="hm-label">新增人群 Top 10% · <span data-metric="lift_new_base">9.2%</span> → <strong><span data-metric="lift_new_hit">31.4%</span></strong></span>
+                <span class="hm-val" data-metric="lift_new_top10">3.45×</span>
+                <span class="hm-label">新增人群 Top 10% · <span data-metric="lift_new_base">9.2%</span> → <strong><span data-metric="lift_new_hit">31.6%</span></strong></span>
               </div>
               <div class="hm-item is-terra">
-                <span class="hm-val" data-metric="lift_churn_top10">3.33×</span>
-                <span class="hm-label">流失人群 Top 10% · <span data-metric="lift_churn_base">17.0%</span> → <strong><span data-metric="lift_churn_hit">56.7%</span></strong></span>
+                <span class="hm-val" data-metric="lift_churn_top10">3.34×</span>
+                <span class="hm-label">流失人群 Top 10% · <span data-metric="lift_churn_base">17.0%</span> → <strong><span data-metric="lift_churn_hit">56.9%</span></strong></span>
               </div>
             </div>
           </div>
@@ -425,7 +425,7 @@
               </button>
             </div>
             <div class="fig-panel" data-fig-panel="flow">
-              <button type="button" class="figure-img-btn" aria-label="放大查看用户分层流转矩阵" data-zoom-src="figures/tier_flow_matrix.png" data-zoom-title="用户分层流转矩阵（tier_flow_matrix）" data-zoom-caption="前 15 天（行）到后 15 天（列）的用户分层流转矩阵，按行归一化；两期沿用同一套变换与聚类中心（半月用量 ×2 折算到 30 天口径）；图中 A、I、P、L 依次对应浅度、轻度、中度、重度四层。">
+              <button type="button" class="figure-img-btn" aria-label="放大查看用户分层流转矩阵" data-zoom-src="figures/tier_flow_matrix.png" data-zoom-title="用户分层流转矩阵（tier_flow_matrix）" data-zoom-caption="前 15 天（行）到后 15 天（列）的用户分层流转矩阵，按行归一化；两期沿用同一套变换与聚类中心（半月用量 ×2 折算到 30 天口径）。">
                 <img class="img-matrix" src="figures/tier_flow_matrix.png" width="1938" height="1338" loading="lazy" alt="前 15 天到后 15 天的四个使用强度层及离线用户流转矩阵热力图">
               </button>
             </div>
@@ -463,7 +463,7 @@
                   </tbody>
                 </table>
               </div>
-              <p class="probe-note"><strong>配对自助法检验（逐项 95% 区间，未做多重比较校正）：</strong>数据修复与行为特征（对基线）带来 AUC <strong><span data-metric="fe_auc_delta">+0.0064</span></strong>、NMSE <strong><span data-metric="fe_nmse_delta">−0.053</span></strong>（<span data-metric="fe_sig_label">均显著</span>）；调参与模型选择再带来 AUC <strong><span data-metric="tune_auc_delta">+0.0003</span></strong>（<span data-metric="tune_auc_sig">显著</span>）、NMSE <strong><span data-metric="tune_nmse_delta">−0.0055</span></strong>（<span data-metric="tune_nmse_sig">显著</span>），<span data-metric="tune_acc_sig">准确率 +0.0005（显著）</span>。</p>
+              <p class="probe-note"><strong>配对自助法检验（逐项 95% 区间，未做多重比较校正）：</strong>数据修复与行为特征（对基线）带来 AUC <strong><span data-metric="fe_auc_delta">+0.0064</span></strong>、NMSE <strong><span data-metric="fe_nmse_delta">−0.053</span></strong>（<span data-metric="fe_sig_label">均显著</span>）；调参与模型选择再带来 AUC <strong><span data-metric="tune_auc_delta">+0.0004</span></strong>（<span data-metric="tune_auc_sig">显著</span>）、NMSE <strong><span data-metric="tune_nmse_delta">−0.0055</span></strong>（<span data-metric="tune_nmse_sig">显著</span>），<span data-metric="tune_acc_sig">准确率 +0.0005（显著）</span>。</p>
               <div class="inline-links">
                 <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/significance_tests.csv" target="_blank" rel="noopener">significance_tests.csv ↗</a>
                 <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/ablation_classification.csv" target="_blank" rel="noopener">ablation_classification.csv ↗</a>

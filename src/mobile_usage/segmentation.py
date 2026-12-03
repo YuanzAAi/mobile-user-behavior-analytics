@@ -1,4 +1,4 @@
-"""用户分群：K-means 用户分层（AIPL）、分层画像与分层流转。"""
+"""用户分群：K-means 按使用强度分层、分层画像与分层流转。"""
 from dataclasses import dataclass
 
 import numpy as np
@@ -12,7 +12,7 @@ from .config import PERIODS, SEED
 FEATS3 = ['duration', 'up_flow', 'down_flow']
 FEATS7 = FEATS3 + ['usage_count', 'avg_duration', 'avg_up_flow', 'avg_down_flow']
 SIL_SAMPLE = 10000  # 轮廓系数的抽样数
-AIPL_NAMES = ['A 认知（浅度用户）', 'I 兴趣（轻度用户）', 'P 使用（中度用户）', 'L 忠诚（重度用户）']
+TIER_NAMES = ['浅度用户', '轻度用户', '中度用户', '重度用户']
 OFFLINE_NAME = '离线用户（零流量）'
 
 
@@ -115,7 +115,7 @@ def stability_ari(X, labels, k, n_rounds=10, frac=0.8, seed=SEED):
 
 
 def tier_names(k):
-    return [OFFLINE_NAME] + (AIPL_NAMES if k == 4 else [f'活跃度等级 {i + 1}' for i in range(k)])
+    return [OFFLINE_NAME] + (TIER_NAMES if k == 4 else [f'活跃度等级 {i + 1}' for i in range(k)])
 
 
 def segment_profile(sessions, catalog, segments, feats, names, n_days=30):
