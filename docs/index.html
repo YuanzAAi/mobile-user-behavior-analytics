@@ -413,14 +413,14 @@
               <button type="button" class="seg-btn is-active" aria-pressed="true" data-fig-tab="lift">圈选提升度</button>
               <button type="button" class="seg-btn" aria-pressed="false" data-fig-tab="flow">用户分层流转矩阵</button>
             </div>
-            <button type="button" id="sec3-zoom-btn" class="btn-zoom" data-zoom-src="figures/targeting_lift.png" data-zoom-title="圈选增益与提升度（targeting_lift）" data-zoom-caption="按最终分类模型（LightGBM）的使用概率，对测试用户的“用户×类别”组合排序：新增与流失人群的累积增益曲线及 Top 5%/10%/20% 提升度（提升度 = 圈选命中率 / 组内基础比例）。">
+            <button type="button" id="sec3-zoom-btn" class="btn-zoom" data-zoom-src="figures/targeting_lift.png" data-zoom-title="圈选增益与提升度（targeting_lift）" data-zoom-caption="在测试用户前 15 天未使用和已使用的“用户×类别”组合中，分别按最终分类模型（LightGBM）预测的使用概率和停用概率排序：新增与流失人群的累积增益曲线及 Top 5%/10%/20% 提升度（提升度 = 圈选命中率 / 组内基础比例）。">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
               <span>放大查看</span>
             </button>
           </div>
           <div class="figure-frame">
             <div class="fig-panel is-active" data-fig-panel="lift">
-              <button type="button" class="figure-img-btn" aria-label="放大查看圈选增益与提升度图" data-zoom-src="figures/targeting_lift.png" data-zoom-title="圈选增益与提升度（targeting_lift）" data-zoom-caption="按最终分类模型（LightGBM）的使用概率，对测试用户的“用户×类别”组合排序：新增与流失人群的累积增益曲线及 Top 5%/10%/20% 提升度（提升度 = 圈选命中率 / 组内基础比例）。">
+              <button type="button" class="figure-img-btn" aria-label="放大查看圈选增益与提升度图" data-zoom-src="figures/targeting_lift.png" data-zoom-title="圈选增益与提升度（targeting_lift）" data-zoom-caption="在测试用户前 15 天未使用和已使用的“用户×类别”组合中，分别按最终分类模型（LightGBM）预测的使用概率和停用概率排序：新增与流失人群的累积增益曲线及 Top 5%/10%/20% 提升度（提升度 = 圈选命中率 / 组内基础比例）。">
                 <img class="img-wide img-wide-lift" src="figures/targeting_lift.png" width="3169" height="1169" loading="eager" alt="新增与流失人群的累积增益曲线以及 Top 5%、10%、20% 圈选提升度柱状图">
               </button>
             </div>
@@ -430,7 +430,7 @@
               </button>
             </div>
           </div>
-          <p id="sec3-fig-caption" class="figure-caption">按最终分类模型（LightGBM）的使用概率，对测试用户的“用户×类别”组合排序：新增与流失人群的累积增益曲线及 Top 5%/10%/20% 提升度（提升度 = 圈选命中率 / 组内基础比例）。</p>
+          <p id="sec3-fig-caption" class="figure-caption">在测试用户前 15 天未使用和已使用的“用户×类别”组合中，分别按最终分类模型（LightGBM）预测的使用概率和停用概率排序：新增与流失人群的累积增益曲线及 Top 5%/10%/20% 提升度（提升度 = 圈选命中率 / 组内基础比例）。</p>
         </div>
 
         <details class="probe-drawer">
@@ -439,7 +439,7 @@
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
               展开：预测模型与逐阶段对照
             </span>
-            <span class="probe-hint">AUC <span data-metric="cls_auc">0.943</span> · NMSE <span data-metric="reg_nmse">0.580</span>（−<span data-metric="reg_drop_pct">17.1%</span>）</span>
+            <span class="probe-hint">AUC <span data-metric="cls_auc">0.943</span> · NMSE <span data-metric="reg_nmse">0.580</span>（RMSE÷标准差，较规则 −<span data-metric="reg_drop_pct">17.1%</span>）</span>
           </summary>
           <div class="probe-body probe-split">
             <div class="probe-text">
@@ -527,17 +527,17 @@
               <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg>
               具体 APP 预测与新 APP 推荐对照
             </span>
-            <button type="button" class="btn-zoom" data-zoom-src="figures/recommender_metrics.png" data-zoom-title="推荐模型效果对照（recommender_metrics）" data-zoom-caption="物品池为第 1–15 天使用人数超过 10 的 1,590 个 APP；任务 A 评估池内全部 APP，任务 B 只评估前 15 天未用过的 APP（6,290 名测试用户）；展示 NDCG@10、Recall@10 与 HitRate@10。">
+            <button type="button" class="btn-zoom" data-zoom-src="figures/recommender_metrics.png" data-zoom-title="推荐模型效果对照（recommender_metrics）" data-zoom-caption="物品池为第 1–15 天使用人数超过 10 的 1,590 个 APP；任务 A 在池内全部 APP 中排序，任务 B 只推荐前 15 天未用过的 APP；排序指标只统计后 15 天有对应目标的测试用户（任务 B 为 6,290 名）；展示 NDCG@10、Recall@10 与 HitRate@10。">
               <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
               <span>放大查看</span>
             </button>
           </div>
           <div class="figure-frame">
-            <button type="button" class="figure-img-btn" aria-label="放大查看推荐模型效果对照图" data-zoom-src="figures/recommender_metrics.png" data-zoom-title="推荐模型效果对照（recommender_metrics）" data-zoom-caption="物品池为第 1–15 天使用人数超过 10 的 1,590 个 APP；任务 A 评估池内全部 APP，任务 B 只评估前 15 天未用过的 APP（6,290 名测试用户）；展示 NDCG@10、Recall@10 与 HitRate@10。">
+            <button type="button" class="figure-img-btn" aria-label="放大查看推荐模型效果对照图" data-zoom-src="figures/recommender_metrics.png" data-zoom-title="推荐模型效果对照（recommender_metrics）" data-zoom-caption="物品池为第 1–15 天使用人数超过 10 的 1,590 个 APP；任务 A 在池内全部 APP 中排序，任务 B 只推荐前 15 天未用过的 APP；排序指标只统计后 15 天有对应目标的测试用户（任务 B 为 6,290 名）；展示 NDCG@10、Recall@10 与 HitRate@10。">
               <img class="img-wide img-wide-rec" src="figures/recommender_metrics.png" width="3528" height="1168" loading="eager" alt="具体 APP 使用预测与新 APP 推荐两个任务上各推荐模型的 NDCG@10、Recall@10 与 HitRate@10 对比">
             </button>
           </div>
-          <p class="figure-caption">物品池为第 1–15 天使用人数超过 10 的 1,590 个 APP；任务 A 评估池内全部 APP，任务 B 只评估前 15 天未用过的 APP（6,290 名测试用户）（点击可放大）。</p>
+          <p class="figure-caption">物品池为第 1–15 天使用人数超过 10 的 1,590 个 APP；任务 A 在池内全部 APP 中排序，任务 B 只推荐前 15 天未用过的 APP；排序指标只统计后 15 天有对应目标的测试用户（任务 B 为 6,290 名）（点击可放大）。</p>
         </div>
 
         <details class="probe-drawer">
@@ -551,8 +551,8 @@
           <div class="probe-body probe-split">
             <div class="probe-text">
               <ul class="key-points">
-                <li><strong>CUPED 方差缩减：</strong>实验期指标与实验前同一指标的相关系数 <strong>ρ = 0.827</strong>，以实验前指标做协变量调整后方差缩减 <strong>68.5%</strong>；检测 2% 相对提升时，按历史数据估算的每组所需用户由 <strong>36,164</strong> 降至 <strong>11,407</strong>。</li>
-                <li><strong>1,000 次随机分组模拟（每组约 1.8 万人）：</strong>A/A 假阳性率为 <strong>6.1%（原始）/ 5.7%（CUPED）</strong>，注入 2% 提升时的检出率（统计功效）由 <strong>48.6% 升至 94.1%</strong>。</li>
+                <li><strong>CUPED 方差缩减：</strong>实验期指标与实验前同一指标的相关系数 <strong>ρ = 0.827</strong>，以实验前指标做协变量调整后方差缩减 <strong>68.5%</strong>；检测日均使用时长 2% 的相对提升时，按历史数据估算的每组所需用户由 <strong>36,164</strong> 降至 <strong>11,407</strong>。</li>
+                <li><strong>1,000 次随机分组模拟（每组约 1.8 万人）：</strong>A/A 假阳性率为 <strong>6.1%（原始）/ 5.7%（CUPED）</strong>，注入日均使用时长 2% 的相对提升时，检出率（统计功效）由 <strong>48.6% 升至 94.1%</strong>。</li>
               </ul>
               <div class="inline-links">
                 <a class="meta-link" href="https://github.com/YuanzAAi/mobile-user-behavior-analytics/blob/main/results/ab_test_design.csv" target="_blank" rel="noopener">ab_test_design.csv ↗</a>
